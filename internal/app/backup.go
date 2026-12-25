@@ -49,7 +49,7 @@ func (a *App) CreateBackup() (*BackupInfo, error) {
 		return nil, fmt.Errorf("database snapshot: %w", err)
 	}
 	tmp := a.dir("backups", name+".tmp")
-	f, err := os.Create(tmp)
+	f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
 	if err != nil {
 		return nil, err
 	}
@@ -151,7 +151,7 @@ func (a *App) DeleteBackup(name string) error {
 func (a *App) SaveUploadedBackup(r io.Reader) (string, error) {
 	name := "flyarcade-backup-" + time.Now().UTC().Format("20060102-150405") + "-" + NewID(4)[:4] + ".zip"
 	tmp := a.dir("backups", name+".tmp")
-	f, err := os.Create(tmp)
+	f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
 	if err != nil {
 		return "", err
 	}

@@ -1,0 +1,8 @@
+.git
+data
+dist
+e2e
+node_modules
+flyarcade
+flyarcade.exe
+*.env

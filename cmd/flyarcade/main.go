@@ -42,7 +42,11 @@ func main() {
 	}
 	if *healthcheck {
 		c := http.Client{Timeout: 3 * time.Second}
-		resp, err := c.Get("http://127.0.0.1:" + strconv.Itoa(cfg.Port) + "/healthz")
+		hcHost := cfg.Bind
+		if hcHost == "" || hcHost == "0.0.0.0" || hcHost == "::" {
+			hcHost = "127.0.0.1"
+		}
+		resp, err := c.Get("http://" + net.JoinHostPort(hcHost, strconv.Itoa(cfg.Port)) + "/healthz")
 		if err != nil || resp.StatusCode != 200 {
 			os.Exit(1)
 		}

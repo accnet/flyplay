@@ -87,7 +87,11 @@ func Open(cfg Config, log *slog.Logger) (*App, error) {
 	}
 	cfg.DataDir = abs
 	a := &App{Cfg: cfg, Log: log, tokens: newPlayTokens(), limiter: newRateLimiter()}
-	for _, d := range []string{"games", "covers", "backups", "staging", "logs"} {
+	// A data directory FlyArcade creates is private to the account running it.
+	if err := os.MkdirAll(abs, 0o700); err != nil {
+		return nil, fmt.Errorf("data dir: %w", err)
+	}
+	for _, d := range []string{"games", "covers", "backups", "staging"} {
 		if err := os.MkdirAll(a.dir(d), 0o750); err != nil {
 			return nil, fmt.Errorf("data dir: %w", err)
 		}
@@ -100,6 +104,14 @@ func Open(cfg Config, log *slog.Logger) (*App, error) {
 }
 
 func (a *App) openDB() error {
+	// The database holds password and token hashes: owner-only, also for the
+	// -wal and -shm files, which SQLite creates with the mode of the main file.
+	if f, err := os.OpenFile(a.dbPath(), os.O_RDWR|os.O_CREATE, 0o600); err != nil {
+		return fmt.Errorf("database file: %w", err)
+	} else {
+		f.Close()
+	}
+	os.Chmod(a.dbPath(), 0o600)
 	dsn := "file:" + filepath.ToSlash(a.dbPath()) +
 		"?_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)&_pragma=foreign_keys(1)&_pragma=synchronous(NORMAL)&_txlock=immediate"
 	db, err := sql.Open("sqlite", dsn)
@@ -176,6 +188,7 @@ func (a *App) migrate() error {
 		if _, err := a.db.Exec("VACUUM INTO ?", dst); err != nil {
 			return fmt.Errorf("backup before migration: %w", err)
 		}
+		os.Chmod(dst, 0o600)
 		a.Log.Info("database backed up before migration", "file", dst)
 	}
 	for i := cur; i < len(names); i++ {

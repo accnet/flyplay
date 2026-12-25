@@ -208,6 +208,7 @@
           capabilities: { score: true, save: true, achievements: true, input: true, lifecycle: true, audio: true }
         };
         if (isObject(p.capabilities)) Object.keys(st.platform.capabilities).forEach(function (k) { st.platform.capabilities[k] = p.capabilities[k] !== false; });
+        if (registered.pause || registered.audio) register();
       } else {
         st.mode = 'standalone';
         st.platform = {
@@ -528,11 +529,8 @@
     muted: function () { return st.audio.muted; },
     volume: function () { return st.audio.muted ? 0 : st.audio.volume; }
   };
-  function afterInit(fn) {
-    if (st.mode !== 'none') fn();
-    else if (st.initPromise) st.initPromise.then(fn);
-    else { var t = setInterval(function () { if (st.initPromise) { clearInterval(t); st.initPromise.then(fn); } }, 50); }
-  }
+  // Handlers added before init() are announced by init() itself once connected.
+  function afterInit(fn) { if (st.mode !== 'none') fn(); }
 
   var FlyArcade = {
     VERSION: VERSION,

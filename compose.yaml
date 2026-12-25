@@ -1,0 +1,36 @@
+# FlyArcade with Docker Compose.
+#   docker compose up -d        start
+#   docker compose logs         shows the first-run setup code
+#
+# By default the console is reachable from this machine only.
+# To allow other devices on your home network, set FLYARCADE_LISTEN=0.0.0.0
+# in a .env file next to this file (see .env.example and README.md).
+services:
+  flyarcade:
+    build: .
+    image: flyarcade:1.0.0
+    container_name: flyarcade
+    restart: unless-stopped
+    ports:
+      - "${FLYARCADE_LISTEN:-127.0.0.1}:${FLYARCADE_PORT:-8484}:${FLYARCADE_PORT:-8484}"
+      - "${FLYARCADE_LISTEN:-127.0.0.1}:${FLYARCADE_GAME_PORT:-8485}:${FLYARCADE_GAME_PORT:-8485}"
+    environment:
+      FLYARCADE_PORT: "${FLYARCADE_PORT:-8484}"
+      FLYARCADE_GAME_PORT: "${FLYARCADE_GAME_PORT:-8485}"
+      FLYARCADE_PUBLIC_URL: "${FLYARCADE_PUBLIC_URL:-}"
+      FLYARCADE_GAME_PUBLIC_URL: "${FLYARCADE_GAME_PUBLIC_URL:-}"
+      FLYARCADE_TRUST_PROXY: "${FLYARCADE_TRUST_PROXY:-false}"
+      FLYARCADE_MAX_UPLOAD_MB: "${FLYARCADE_MAX_UPLOAD_MB:-256}"
+      FLYARCADE_MAX_GAME_MB: "${FLYARCADE_MAX_GAME_MB:-512}"
+      FLYARCADE_MAX_LIBRARY_MB: "${FLYARCADE_MAX_LIBRARY_MB:-20480}"
+    volumes:
+      - flyarcade-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  flyarcade-data:

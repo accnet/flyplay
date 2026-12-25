@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -107,6 +108,13 @@ func TestMigrationAndReopen(t *testing.T) {
 	}
 	owner(t, a)
 	cfg := a.Cfg
+	if runtime.GOOS != "windows" {
+		for _, f := range []string{"flyarcade.db", "flyarcade.db-wal"} {
+			if st, err := os.Stat(filepath.Join(cfg.DataDir, f)); err != nil || st.Mode().Perm()&0o077 != 0 {
+				t.Fatalf("%s must be owner-only: %v %v", f, st.Mode(), err)
+			}
+		}
+	}
 	a.Close()
 	b, err := Open(cfg, nil)
 	if err != nil {
@@ -703,6 +711,9 @@ func TestBackupRestoreRoundTrip(t *testing.T) {
 	b, err := a.CreateBackup()
 	if err != nil {
 		t.Fatal(err)
+	}
+	if st, err := os.Stat(a.dir("backups", b.Name)); err != nil || (runtime.GOOS != "windows" && st.Mode().Perm()&0o077 != 0) {
+		t.Fatalf("backup archive must be owner-only: %v", err)
 	}
 	// Destroy things after the backup.
 	if err := a.DeleteGame(gid); err != nil {
