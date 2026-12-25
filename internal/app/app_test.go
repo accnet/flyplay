@@ -155,9 +155,26 @@ func TestSetupOnlyOnceAndLogin(t *testing.T) {
 	if _, err := a.Login("password-123", "2.2.2.2"); !errors.Is(err, ErrRateLimit) {
 		t.Fatalf("expected rate limit, got %v", err)
 	}
+	// Command-line recovery: new password works, old one and old sessions do not.
+	tok, _ := a.Login("password-123", "3.3.3.3")
+	if err := a.ResetOwnerPassword("short"); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("weak reset accepted: %v", err)
+	}
+	if err := a.ResetOwnerPassword("recovered-pass-9"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.Authenticate(tok); err == nil {
+		t.Fatal("old session survived a password reset")
+	}
+	if _, err := a.Login("password-123", "3.3.3.3"); !errors.Is(err, ErrForbidden) {
+		t.Fatalf("old password still works: %v", err)
+	}
+	if _, err := a.Login("recovered-pass-9", "3.3.3.3"); err != nil {
+		t.Fatal(err)
+	}
 	var stored string
 	a.db.QueryRow("SELECT value FROM settings WHERE key='owner_password_hash'").Scan(&stored)
-	if strings.Contains(stored, "password-123") || !strings.HasPrefix(stored, "pbkdf2-sha256$") {
+	if strings.Contains(stored, "recovered-pass-9") || !strings.HasPrefix(stored, "pbkdf2-sha256$") {
 		t.Fatal("password not hashed")
 	}
 }

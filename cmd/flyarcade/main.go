@@ -2,6 +2,7 @@
 package main
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"flag"
@@ -12,6 +13,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -24,6 +26,7 @@ func main() {
 	envFile := flag.String("env", "", "path to an env file with FLYARCADE_* settings (default: ./flyarcade.env if present)")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	healthcheck := flag.Bool("healthcheck", false, "query the local health endpoint and exit (for container health checks)")
+	resetPw := flag.Bool("reset-password", false, "set a new owner password (reads it from standard input) and exit; stop the server first")
 	flag.Parse()
 	if *showVersion {
 		fmt.Println("flyarcade", flyarcade.Version)
@@ -56,6 +59,17 @@ func main() {
 	a, err := app.Open(cfg, log)
 	if err != nil {
 		fatal("startup: %v", err)
+	}
+	if *resetPw {
+		fmt.Fprint(os.Stderr, "New owner password (at least 8 characters): ")
+		line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+		err := a.ResetOwnerPassword(strings.TrimRight(line, "\r\n"))
+		a.Close()
+		if err != nil {
+			fatal("reset password: %v", err)
+		}
+		fmt.Fprintln(os.Stderr, "\nPassword changed. All owner sessions were signed out.")
+		return
 	}
 	a.SweepSessions(true) // sessions left open by a previous run
 	srv, err := httpd.New(a)

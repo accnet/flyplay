@@ -211,7 +211,13 @@
     if (!S || !S.storageData) return;
     clearTimeout(S.storageTimer); S.storageTimer = null;
     var data = S.storageData; S.storageData = null;
-    api('/api/play/' + S.id + '/rpc', { method: 'storage.sync', params: { data: data } }, keepalive).catch(function () {});
+    var mine = S;
+    api('/api/play/' + S.id + '/rpc', { method: 'storage.sync', params: { data: data } }, keepalive).catch(function (err) {
+      // Tell the player once instead of losing progress silently.
+      if (S !== mine || mine.storageWarned || err.code !== 'too_large') return;
+      mine.storageWarned = true;
+      toast('This game stores more data than FlyArcade keeps per game. Progress made from now on may not be kept.', true);
+    });
   }
 
   // ---- pause / audio / fullscreen ----
@@ -239,6 +245,7 @@
     if (!S || S.closed) return;
     if (document.hidden) {
       heartbeat(S.loaded && !S.paused && !S.idle); // time until the tab was hidden still counts
+      flushStorage(true); // a hidden tab may be discarded without further events
       if (S.caps.pause && !S.paused) setPaused(true, true);
     }
     else if (S.autoPaused) setPaused(false);

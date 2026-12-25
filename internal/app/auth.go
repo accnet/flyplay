@@ -236,6 +236,23 @@ func (a *App) ChangePassword(s *Session, current, next string) error {
 	return err
 }
 
+// ResetOwnerPassword replaces the owner password without knowing the old one
+// and signs every owner session out. It is reachable only from the command
+// line, i.e. by someone who already controls the data directory.
+func (a *App) ResetOwnerPassword(next string) error {
+	if !a.SetupDone() {
+		return Invalid("no owner account exists yet; open FlyArcade in a browser to create it")
+	}
+	if utf8.RuneCountInString(next) < 8 {
+		return Invalid("password must be at least 8 characters")
+	}
+	if err := a.SetSetting("owner_password_hash", hashPassword(next)); err != nil {
+		return err
+	}
+	_, err := a.db.Exec("DELETE FROM auth_sessions WHERE role='owner'")
+	return err
+}
+
 // CanPlay is the single authorization check for game access.
 func (a *App) CanPlay(s *Session, gameID string) bool {
 	if s == nil {

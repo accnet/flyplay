@@ -5,6 +5,7 @@ import (
 	"io"
 	"mime"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 	"time"
@@ -118,7 +119,7 @@ func (s *Server) importStage(w http.ResponseWriter, r *http.Request) {
 	}
 	next := "/import/" + st.ID
 	if u := r.URL.Query().Get("update"); u != "" {
-		next += "?update=" + u
+		next += "?update=" + url.QueryEscape(u)
 	}
 	writeJSON(w, 200, map[string]any{"stage": st, "next": next})
 }
