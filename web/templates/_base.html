@@ -1,0 +1,75 @@
+{{define "icon"}}<svg class="icon" aria-hidden="true"><use href="/static/icons.svg#{{.}}"/></svg>{{end}}
+
+{{define "head"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"allowScriptTags":false,"selfRequestsOnly":true}'>
+{{if .CSRF}}<meta name="csrf" content="{{.CSRF}}">{{end}}
+<title>{{if .Title}}{{.Title}} · {{end}}FlyArcade</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/app.css">
+</head>{{end}}
+
+{{define "flash"}}<div class="toasts" id="toasts" role="status" aria-live="polite">{{if .Flash}}<div class="toast{{if .FlashError}} err{{end}}" data-auto>{{.Flash}}</div>{{end}}</div>{{end}}
+
+{{define "shell-start"}}{{template "head" .}}
+<body style="--accent: {{.Accent}}" hx-headers='{"X-CSRF-Token":"{{.CSRF}}"}' data-gamepad-nav>
+<div class="shell">
+<aside class="side">
+  <a class="brand" href="/" data-nav-skip>{{template "icon" "logo"}}<span>FlyArcade</span></a>
+  <nav class="nav" aria-label="Main">
+    <a href="/" {{if eq .Active "library"}}aria-current="page"{{end}}>{{template "icon" "library"}}<span>My Library</span></a>
+    <a href="/history" {{if eq .Active "history"}}aria-current="page"{{end}}>{{template "icon" "history"}}<span>Play History</span></a>
+    <a href="/invitations" {{if eq .Active "invitations"}}aria-current="page"{{end}}>{{template "icon" "invite"}}<span>Invitations</span></a>
+    <a href="/settings" {{if eq .Active "settings"}}aria-current="page"{{end}}>{{template "icon" "settings"}}<span>Settings</span></a>
+  </nav>
+  <div class="spacer"></div>
+  <a class="btn primary add" href="/add" aria-label="Add Game">{{template "icon" "plus"}}<span>Add Game</span></a>
+</aside>
+<div class="main">
+<header class="top">
+  {{if eq .Active "library"}}{{if .D.Total}}
+  <div class="search">{{template "icon" "search"}}<label class="sr" for="q">Search games</label>
+    <input type="search" id="q" name="q" form="filters" placeholder="Search by name, tag or genre" value="{{.D.Query.Search}}" autocomplete="off"></div>
+  {{end}}{{end}}
+  <div class="right">
+    <span class="chip pad-chip" id="pad-chip" title="Controller status">{{template "icon" "gamepad"}}<span>No controller</span></span>
+    <a class="chip" href="/settings/profiles" title="Player profile">{{template "icon" "user"}}{{.Session.Profile.Name}}</a>
+  </div>
+</header>
+<main class="content" id="main">{{end}}
+
+{{define "shell-end"}}</main>
+</div>
+</div>
+{{template "flash" .}}
+<script src="/static/vendor/htmx.min.js"></script>
+<script src="/static/js/gamepad.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>{{end}}
+
+{{define "cover"}}<span class="cover{{if .Land}} land{{end}}" style="--h: {{hue .G.ID}}">{{if .G.CoverFile}}<img src="/media/cover/{{.G.ID}}?v={{.G.CoverFile}}" alt="" loading="lazy">{{else}}<span class="ph" aria-hidden="true"><b>{{initials .G.Title}}</b><span>{{.G.Title}}</span></span>{{end}}</span>{{end}}
+
+{{define "card"}}<div class="card">
+  <a href="/games/{{.G.ID}}">{{template "cover" .}}
+    <div class="title">{{.G.Title}}</div>
+    <div class="sub"><span>{{if .G.Genres}}{{join .G.Genres}}{{else if .G.Tags}}{{join .G.Tags}}{{else}}&nbsp;{{end}}</span>{{if .G.Features.gamepad}}<svg class="icon" role="img" aria-label="Controller supported"><title>Controller supported</title><use href="/static/icons.svg#gamepad"/></svg>{{end}}</div>
+  </a>
+  {{if .G.Favorite}}<span class="fav" title="Favorite">{{template "icon" "star"}}</span>{{end}}
+  <details class="menu"><summary aria-label="Actions for {{.G.Title}}">{{template "icon" "dots"}}</summary>
+    <div class="menu-list">
+      <a href="/play/{{.G.ID}}">Play</a>
+      {{if .G.LastSave}}<a href="/play/{{.G.ID}}?mode=continue">Continue</a>{{end}}
+      <a href="/games/{{.G.ID}}">Details</a>
+      <button type="button" hx-post="/games/{{.G.ID}}/favorite" hx-swap="none" data-reload>{{if .G.Favorite}}Remove favorite{{else}}Add to favorites{{end}}</button>
+      <a href="/invitations?game={{.G.ID}}">Invite to play</a>
+      <a href="/add?update={{.G.ID}}">Update game</a>
+    </div>
+  </details>
+</div>{{end}}
+
+{{define "csrf"}}<input type="hidden" name="_csrf" value="{{.CSRF}}">{{end}}

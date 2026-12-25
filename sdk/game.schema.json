@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "flyarcade:game-manifest:1",
+  "title": "FlyArcade game manifest (game.json)",
+  "type": "object",
+  "required": ["schemaVersion", "id", "title", "version", "entry"],
+  "additionalProperties": true,
+  "properties": {
+    "schemaVersion": { "const": 1, "description": "Manifest format version." },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$", "description": "Stable package identity, used to recognise updates. Lowercase letters, digits and hyphens." },
+    "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+    "description": { "type": "string", "maxLength": 4000 },
+    "version": { "type": "string", "pattern": "^[0-9A-Za-z][0-9A-Za-z.+_-]{0,31}$", "description": "Game version, e.g. 1.2.0." },
+    "author": { "type": "string", "maxLength": 80 },
+    "entry": { "type": "string", "pattern": "^(?!/)(?!.*\\.\\.)[^\\\\]+\\.html?$", "description": "Relative path of the HTML file that starts the game." },
+    "cover": { "type": "string", "description": "Relative path of a PNG, JPEG, WebP or GIF cover image (3:4 portrait recommended)." },
+    "screenshots": { "type": "array", "maxItems": 12, "items": { "type": "string" } },
+    "genres": { "type": "array", "maxItems": 12, "items": { "type": "string", "maxLength": 32 } },
+    "tags": { "type": "array", "maxItems": 12, "items": { "type": "string", "maxLength": 32 } },
+    "orientation": { "enum": ["landscape", "portrait", "any"] },
+    "sdkVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Version of sdk/flyarcade.js bundled with the game." },
+    "saveSchemaVersion": { "type": "integer", "minimum": 1, "description": "Increase when saves written by older versions can no longer be loaded." },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "keyboard": { "type": "boolean" }, "mouse": { "type": "boolean" }, "touch": { "type": "boolean" }, "gamepad": { "type": "boolean" },
+        "score": { "type": "boolean" }, "save": { "type": "boolean" }, "achievements": { "type": "boolean" }, "multiplayer": { "type": "boolean" }
+      }
+    },
+    "achievements": {
+      "type": "array", "maxItems": 200,
+      "items": {
+        "type": "object", "required": ["id", "title"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$" },
+          "title": { "type": "string", "maxLength": 80 },
+          "description": { "type": "string", "maxLength": 240 }
+        }
+      }
+    }
+  }
+}

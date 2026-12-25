@@ -1,0 +1,26 @@
+{{define "page"}}{{template "head" .}}
+<body style="--accent: {{.Accent}}" data-gamepad-nav>
+<main class="auth"><div class="box" style="max-width:34rem">
+  <div class="brand">{{template "icon" "logo"}}<span>FlyArcade</span></div>
+  <p class="muted">Playing as <strong>{{.Session.Profile.Name}}</strong> (guest)</p>
+  <div class="panel">
+    <div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:1.25rem">
+      <div style="width:8rem;flex:none">{{template "cover" (dict "G" .D.Game)}}</div>
+      <div class="grow">
+        <h1>{{.D.Game.Title}}</h1>
+        {{if .D.Game.Description}}<p class="muted" style="margin-top:.5rem">{{.D.Game.Description}}</p>{{end}}
+        <p class="small muted">{{if .D.Stats.Sessions}}Played {{dur .D.Stats.TotalSeconds}}{{if .D.Stats.HighScore}} · High score <span class="num">{{deref .D.Stats.HighScore}}</span>{{end}}{{else}}Your progress and scores are kept separately from other players.{{end}}</p>
+      </div>
+    </div>
+    <div class="stack" style="margin-top:1.25rem">
+      {{if .D.Game.LastSave}}<a class="btn primary big" href="/play/{{.D.Game.ID}}?mode=continue">{{template "icon" "play"}}Continue Playing</a>
+      <a class="btn" href="/play/{{.D.Game.ID}}">Start New Game</a>
+      {{else}}<a class="btn primary big" href="/play/{{.D.Game.ID}}">{{template "icon" "play"}}Play Game</a>{{end}}
+    </div>
+  </div>
+  <form method="post" action="/logout" class="alt">{{template "csrf" .}}<button class="btn ghost" type="submit">Leave</button></form>
+</div></main>
+{{template "flash" .}}
+<script src="/static/js/gamepad.js"></script>
+<script src="/static/js/app.js"></script>
+</body></html>{{end}}

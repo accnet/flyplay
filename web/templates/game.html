@@ -1,0 +1,115 @@
+{{define "favorite"}}<button class="btn" type="button" id="fav-btn" hx-post="/games/{{.D.Game.ID}}/favorite" hx-target="#fav-btn" hx-swap="outerHTML" aria-pressed="{{if .D.Game.Favorite}}true{{else}}false{{end}}">{{template "icon" "star"}}{{if .D.Game.Favorite}}Favorited{{else}}Favorite{{end}}</button>{{end}}
+
+{{define "page"}}{{template "shell-start" .}}{{$g := .D.Game}}{{$st := .D.Stats}}
+<div class="detail" style="margin-top:1rem">
+  {{template "cover" (dict "G" $g)}}
+  <div>
+    <h1>{{$g.Title}}</h1>
+    <p class="row" style="gap:.35rem;margin:.6rem 0">
+      {{range $g.Genres}}<span class="tag">{{.}}</span>{{end}}{{range $g.Tags}}<span class="tag">{{.}}</span>{{end}}
+      {{if $g.Version}}<span class="tag">v{{$g.Version}}</span>{{end}}
+      <span class="tag accent">{{levelName $g.Integration}}</span>
+      {{if $g.Features.gamepad}}<span class="tag ok">Controller</span>{{end}}
+    </p>
+    {{if $g.Description}}<p class="lede">{{$g.Description}}</p>{{end}}
+    {{if $g.Author}}<p class="small muted">By {{$g.Author}}</p>{{end}}
+    <div class="row" style="margin-top:1rem">
+      {{if $g.LastSave}}<a class="btn primary big" href="/play/{{$g.ID}}?mode=continue" autofocus>{{template "icon" "play"}}Continue Playing</a>
+      <a class="btn big" href="/play/{{$g.ID}}">New Game</a>
+      {{else}}<a class="btn primary big" href="/play/{{$g.ID}}" autofocus>{{template "icon" "play"}}Play Game</a>{{end}}
+      <a class="btn" href="/invitations?game={{$g.ID}}">{{template "icon" "invite"}}Invite to Play</a>
+      {{template "favorite" .}}
+    </div>
+  </div>
+</div>
+
+<section class="section"><h2>Your stats <span class="muted small" style="font-weight:400">· {{.Session.Profile.Name}}</span></h2>
+  <div class="stats">
+    <div class="stat"><b>{{dur $st.TotalSeconds}}</b><span>Total play time</span></div>
+    <div class="stat"><b>{{if $st.HighScore}}{{deref $st.HighScore}}{{else}}—{{end}}</b><span>High score</span></div>
+    <div class="stat"><b>{{$st.Sessions}}</b><span>Sessions</span></div>
+    <div class="stat"><b style="font-size:1rem;line-height:2.05">{{ago $st.LastPlayed}}</b><span>Last played</span></div>
+    <div class="stat"><b>{{len $st.Saves}}</b><span>Save slots</span></div>
+    {{if $st.Achievements}}<div class="stat"><b>{{$st.Unlocked}}<span class="muted" style="font-size:1rem"> / {{len $st.Achievements}}</span></b><span>Achievements</span></div>{{end}}
+  </div>
+</section>
+
+{{if .D.Shots}}<section class="section"><h2>Screenshots</h2>
+  <div class="shots">{{range seq .D.Shots}}<img src="/media/shot/{{$g.ID}}/{{.}}" alt="Screenshot {{.}} of {{$g.Title}}" loading="lazy">{{end}}</div>
+</section>{{end}}
+
+{{if $st.Saves}}<section class="section"><h2>Saves</h2>
+  <div class="table-wrap"><table><thead><tr><th>Slot</th><th>Type</th><th>Saved</th><th class="hide-sm">Size</th><th>Status</th><th></th></tr></thead><tbody>
+  {{range $st.Saves}}<tr><td><code>{{.Slot}}</code></td><td>{{.Kind}}</td><td>{{ago .UpdatedAt}}</td><td class="hide-sm num">{{bytes .Size}}</td>
+    <td>{{if .Compatible}}<span class="tag ok">Loadable</span>{{else}}<span class="tag warn" title="Saved by game version {{.GameVersion}} with save format {{.SchemaVersion}}">Older format</span>{{end}}</td>
+    <td class="actions">
+      {{if .Backups}}<form method="post" action="/games/{{$g.ID}}/saves/restore">{{template "csrf" $}}<input type="hidden" name="slot" value="{{.Slot}}"><button class="btn ghost" type="submit" title="{{.Backups}} earlier state(s) kept">Restore previous</button></form>{{end}}
+      <form method="post" action="/games/{{$g.ID}}/saves/delete" data-confirm="Remove save “{{.Slot}}”? Its last state stays restorable.">{{template "csrf" $}}<input type="hidden" name="slot" value="{{.Slot}}"><button class="btn ghost danger" type="submit">Remove</button></form>
+    </td></tr>{{end}}
+  </tbody></table></div>
+</section>{{end}}
+
+{{if $st.Achievements}}<section class="section"><h2>Achievements</h2>
+  <div class="panel">{{range $st.Achievements}}<div class="ach {{if .UnlockedAt}}on{{else}}off{{end}}"><span class="dot">{{if .UnlockedAt}}{{template "icon" "check"}}{{end}}</span>
+    <div><strong>{{.Title}}</strong>{{if .Description}}<div class="small muted">{{.Description}}</div>{{end}}</div>
+    <span class="small muted" style="margin-left:auto">{{if .UnlockedAt}}{{ago .UnlockedAt}}{{else}}Locked{{end}}</span></div>{{end}}</div>
+</section>{{end}}
+
+<section class="section"><h2>Manage</h2>
+  <details class="fold"><summary>Edit details</summary><div>
+    <form method="post" action="/games/{{$g.ID}}/meta">{{template "csrf" .}}
+      <div class="field"><label for="title">Title</label><input type="text" id="title" name="title" value="{{$g.Title}}" required maxlength="100"></div>
+      <div class="field"><label for="description">Description</label><textarea id="description" name="description" maxlength="4000">{{$g.Description}}</textarea></div>
+      <div class="form-grid">
+        <div class="field"><label for="author">Author</label><input type="text" id="author" name="author" value="{{$g.Author}}" maxlength="80"></div>
+        <div class="field"><label for="orientation">Orientation</label><select id="orientation" name="orientation" style="width:100%"><option value="any" {{if eq $g.Orientation "any"}}selected{{end}}>Any</option><option value="landscape" {{if eq $g.Orientation "landscape"}}selected{{end}}>Landscape</option><option value="portrait" {{if eq $g.Orientation "portrait"}}selected{{end}}>Portrait</option></select></div>
+        <div class="field"><label for="genres">Genres</label><input type="text" id="genres" name="genres" value="{{join $g.Genres}}"></div>
+        <div class="field"><label for="tags">Tags</label><input type="text" id="tags" name="tags" value="{{join $g.Tags}}"></div>
+      </div>
+      <button class="btn primary" type="submit">Save details</button>
+    </form>
+  </div></details>
+  <details class="fold"><summary>Change cover</summary><div>
+    <form method="post" action="/games/{{$g.ID}}/cover" enctype="multipart/form-data" class="row">{{template "csrf" .}}
+      <label class="sr" for="cover">Cover image</label><input type="file" id="cover" name="cover" accept="image/png,image/jpeg,image/webp,image/gif" required>
+      <button class="btn" type="submit">Upload cover</button></form>
+    <p class="small muted" style="margin:.5rem 0 0">PNG, JPEG, WebP or GIF up to 8 MB. A 3:4 portrait image works best.</p>
+  </div></details>
+  <details class="fold"><summary>Update or export</summary><div class="stack">
+    <div class="row"><a class="btn" href="/add?update={{$g.ID}}">{{template "icon" "upload"}}Update game</a><a class="btn" href="/games/{{$g.ID}}/export">Export game (.zip)</a></div>
+    <p class="small muted" style="margin:0">Updating installs a new version next to the current one. Saves are kept, and you can switch back below.</p>
+    <div class="table-wrap"><table><thead><tr><th>Version</th><th>Installed</th><th class="hide-sm">Size</th><th class="hide-sm">Save format</th><th></th></tr></thead><tbody>
+    {{range .D.Versions}}<tr><td>{{if .Version}}{{.Version}}{{else}}(unversioned){{end}} {{if .Current}}<span class="tag ok">Current</span>{{end}}</td><td>{{date .CreatedAt}}</td><td class="hide-sm num">{{bytes .SizeBytes}}</td><td class="hide-sm num">{{.SaveSchemaVersion}}</td>
+      <td class="actions">{{if not .Current}}<form method="post" action="/games/{{$g.ID}}/versions/{{.ID}}/activate">{{template "csrf" $}}<button class="btn ghost" type="submit">Switch to this</button></form>
+      <form method="post" action="/games/{{$g.ID}}/versions/{{.ID}}/delete" data-confirm="Delete this installed version? Saves are not affected.">{{template "csrf" $}}<button class="btn ghost danger" type="submit">Delete</button></form>{{end}}</td></tr>{{end}}
+    </tbody></table></div>
+  </div></details>
+  {{if .D.Collections}}<details class="fold"><summary>Collections</summary><div>
+    <form method="post" action="/games/{{$g.ID}}/collections" class="stack">{{template "csrf" .}}
+      {{range .D.Collections}}<label class="check"><input type="checkbox" name="collection" value="{{.ID}}" {{if .Has}}checked{{end}}>{{.Name}}</label>{{end}}
+      <div><button class="btn" type="submit">Save collections</button></div></form>
+  </div></details>{{end}}
+  <details class="fold"><summary>Game information</summary><div>
+    <div class="table-wrap"><table><tbody>
+      <tr><td class="muted">Integration</td><td>{{levelName $g.Integration}}{{if not $g.HasManifest}} · Compatibility Mode (no manifest){{end}}</td></tr>
+      <tr><td class="muted">SDK</td><td>{{if $g.SDKVersion}}Built for SDK {{$g.SDKVersion}} · this FlyArcade provides SDK {{.SDKVersion}}{{else}}Not used{{end}}</td></tr>
+      <tr><td class="muted">Declared features</td><td>{{range $k, $v := $g.Features}}{{if $v}}<span class="tag">{{$k}}</span> {{end}}{{else}}<span class="muted">None declared</span>{{end}}</td></tr>
+      <tr><td class="muted">Seen in play</td><td>{{range $g.Observed}}<span class="tag ok">{{.}}</span> {{else}}<span class="muted">No SDK calls observed yet. Play once to verify the integration.</span>{{end}}</td></tr>
+      <tr><td class="muted">Package id</td><td>{{if $g.PackageID}}<code>{{$g.PackageID}}</code>{{else}}<span class="muted">None</span>{{end}}</td></tr>
+      <tr><td class="muted">Entry point</td><td><code>{{$g.Entry}}</code></td></tr>
+      <tr><td class="muted">Files</td><td class="num">{{$g.FileCount}} files · {{bytes $g.SizeBytes}}</td></tr>
+      <tr><td class="muted">Added</td><td>{{date $g.CreatedAt}}</td></tr>
+    </tbody></table></div>
+    <form method="post" action="/games/{{$g.ID}}/network" class="stack" style="margin-top:1rem">{{template "csrf" .}}
+      <label class="check"><input type="checkbox" name="allow" value="1" {{if $g.AllowNetwork}}checked{{end}}>Allow external network (HTTPS) for this game</label>
+      <p class="small muted" style="margin:0">Off by default: games can only load their own files. Turn on only for games that need a CDN or online service. The game then needs Internet access and can send data to outside servers.</p>
+      <div><button class="btn" type="submit">Save network setting</button></div></form>
+  </div></details>
+  <details class="fold"><summary>Remove game</summary><div>
+    <p>Removing deletes the game files, <strong>all players' saves, scores and play history for this game</strong>, and its invitations. Export the game or create a backup first if you may want it back.</p>
+    <form method="post" action="/games/{{$g.ID}}/delete" class="row">{{template "csrf" .}}
+      <label class="sr" for="confirm">Type REMOVE to confirm</label><input type="text" id="confirm" name="confirm" placeholder="Type REMOVE to confirm" autocomplete="off" required style="max-width:16rem">
+      <button class="btn danger" type="submit">Remove game</button></form>
+  </div></details>
+</section>
+{{template "shell-end" .}}{{end}}

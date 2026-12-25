@@ -1,0 +1,26 @@
+{{define "page"}}{{template "shell-start" .}}
+<div class="page-head"><div><h1>{{if .D.Update}}Update {{.D.Update.Title}}{{else}}Add Game{{end}}</h1>
+<p class="muted" style="margin:.35rem 0 0">{{if .D.Update}}Upload the new build. You will review it before anything changes, and existing saves are never deleted.{{else}}Upload a game you made with an AI tool. You will review it before it is installed.{{end}}</p></div></div>
+<div class="drop" id="drop" data-upload="/api/import/stage{{if .D.Update}}?update={{.D.Update.ID}}{{end}}" data-max-mb="{{.D.MaxUploadMB}}">
+  {{template "icon" "upload"}}
+  <h2 style="margin:.75rem 0 .25rem">Drop a game here</h2>
+  <p class="muted">A single <code>.html</code> file, or a <code>.zip</code> with HTML, JavaScript, CSS and assets (up to {{.D.MaxUploadMB}} MB).</p>
+  <label class="btn primary" for="file" tabindex="0" role="button">Choose file</label>
+  <input class="sr" type="file" id="file" accept=".zip,.html,.htm,application/zip,text/html" tabindex="-1">
+  <div id="upload-state" hidden>
+    <div class="progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100"><i id="bar"></i></div>
+    <p class="small muted" id="upload-text" style="margin:.5rem 0 0" aria-live="polite"></p>
+  </div>
+  <div class="notice err" id="upload-error" role="alert" hidden style="margin-top:1rem;text-align:left"></div>
+</div>
+<div class="section panel">
+  <h2>What can be imported</h2>
+  <ul class="muted" style="margin:.5rem 0 0;padding-left:1.2rem">
+    <li>Canvas, WebGL and WebAssembly games, including builds made with Three.js, Babylon.js or Phaser.</li>
+    <li>Packages with a <code>game.json</code> manifest and the FlyArcade SDK get scores, saves, achievements and controller input. See <a href="/settings/developer">Developer &amp; SDK</a>.</li>
+    <li>Games without a manifest run in Compatibility Mode: play, fullscreen and play-time statistics.</li>
+    <li>FlyArcade never runs installers, scripts or server code from a package. Only files the browser loads are used.</li>
+  </ul>
+</div>
+<script src="/static/js/import.js" defer></script>
+{{template "shell-end" .}}{{end}}

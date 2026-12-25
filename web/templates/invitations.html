@@ -1,0 +1,40 @@
+{{define "page"}}{{template "shell-start" .}}
+<div class="page-head"><div><h1>Invitations</h1><p class="muted" style="margin:.35rem 0 0">Let a friend play one game with a private code. Guests see only that game and keep their own progress.</p></div></div>
+{{if .D.NewCode}}
+<div class="panel" style="border-color:var(--accent)">
+  <h2>Invitation created for {{.D.Created.GameTitle}}</h2>
+  <p class="muted">Copy the code now. For safety it is not stored and cannot be shown again.</p>
+  <div class="row"><span class="code-box" id="new-code">{{.D.NewCode}}</span><button class="btn" type="button" data-copy="#new-code">{{template "icon" "copy"}}Copy code</button>
+    <button class="btn" type="button" data-copy-text="{{.D.JoinURL}}?code={{.D.NewCode}}">{{template "icon" "copy"}}Copy join link</button></div>
+  <p class="small muted" style="margin:.75rem 0 0">Your friend opens <code>{{.D.JoinURL}}</code>, enters the code and a name. Valid until {{date .D.Created.ExpiresAt}}, {{.D.Created.MaxUses}} use(s).</p>
+</div>
+{{end}}
+{{if .D.LocalOnly}}<div class="notice warn">FlyArcade is listening on this computer only, so friends cannot reach it yet. To invite players on your home network set <code>FLYARCADE_BIND=0.0.0.0</code>; for players elsewhere use a VPN or an HTTPS reverse proxy. An invitation code does not open your network by itself. See <a href="/settings/network">Network &amp; Security</a>.</div>{{end}}
+{{if .D.Games}}
+<form method="post" action="/invitations" class="panel">{{template "csrf" .}}
+  <h2 style="margin-bottom:1rem">Create invitation</h2>
+  <div class="form-grid">
+    <div class="field"><label for="game">Game</label><select id="game" name="game" required style="width:100%">{{range .D.Games}}<option value="{{.ID}}" {{if eq .ID $.D.Preselect}}selected{{end}}>{{.Title}}</option>{{end}}</select></div>
+    <div class="field"><label for="hours">Expires after</label><select id="hours" name="hours" style="width:100%"><option value="24">1 day</option><option value="72" selected>3 days</option><option value="168">7 days</option><option value="720">30 days</option></select></div>
+    <div class="field"><label for="uses">Number of guests</label><input type="number" id="uses" name="uses" value="1" min="1" max="50" required></div>
+    <div class="field"><label for="label">Note (optional)</label><input type="text" id="label" name="label" maxlength="60" placeholder="e.g. Minh, weekend session"></div>
+  </div>
+  <button class="btn primary" type="submit">Create invitation</button>
+</form>
+{{else}}<div class="empty"><h2>Add a game first</h2><p>Invitations give access to one game from your library.</p><p><a class="btn primary" href="/add">Add Game</a></p></div>{{end}}
+{{if .D.Invitations}}
+<section class="section"><h2>All invitations</h2>
+<div class="table-wrap"><table><thead><tr><th>Game</th><th>Code</th><th>Status</th><th>Guests</th><th class="hide-sm">Expires</th><th></th></tr></thead><tbody>
+{{range .D.Invitations}}{{$status := .Status}}<tr>
+  <td><a href="/games/{{.GameID}}">{{.GameTitle}}</a>{{if .Label}}<div class="small muted">{{.Label}}</div>{{end}}</td>
+  <td><code>····-····-{{.Hint}}</code></td>
+  <td><span class="tag {{if eq $status "active"}}ok{{else if eq $status "revoked"}}err{{end}}">{{$status}}</span></td>
+  <td><span class="num">{{.Uses}} / {{.MaxUses}}</span>{{if .Guests}}<div class="small muted">{{range $i, $p := .Guests}}{{if $i}}, {{end}}{{$p.Name}}{{end}}</div>{{end}}</td>
+  <td class="hide-sm">{{date .ExpiresAt}}</td>
+  <td class="actions">{{if not .RevokedAt}}<form method="post" action="/invitations/{{.ID}}/revoke" data-confirm="Revoke this invitation? Its guests are signed out immediately. Their progress is kept.">{{template "csrf" $}}<button class="btn ghost danger" type="submit">Revoke</button></form>
+  {{else}}<form method="post" action="/invitations/{{.ID}}/delete">{{template "csrf" $}}<button class="btn ghost" type="submit">Delete</button></form>{{end}}</td>
+</tr>{{end}}
+</tbody></table></div>
+<p class="small muted" style="margin-top:.75rem">A web game runs in the guest's browser, so its files are downloaded to their device while they play. Revoking stops further access but cannot take back files already downloaded. Invite people you trust with the game.</p>
+</section>{{end}}
+{{template "shell-end" .}}{{end}}

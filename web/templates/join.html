@@ -1,0 +1,15 @@
+{{define "page"}}{{template "head" .}}
+<body style="--accent: {{.Accent}}">
+<main class="auth"><div class="box">
+  <div class="brand">{{template "icon" "logo"}}<span>FlyArcade</span></div>
+  <h1>Join a game</h1>
+  <p class="muted">Enter the invitation code you were given and pick a name. No account needed.</p>
+  {{if .Flash}}<div class="notice err" role="alert">{{.Flash}}</div>{{end}}
+  <form method="post" action="/join" class="panel">
+    <div class="field"><label for="code">Invitation code</label><input type="text" id="code" name="code" required value="{{.D.Code}}" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" {{if not .D.Code}}autofocus{{end}}></div>
+    <div class="field"><label for="name">Your name</label><input type="text" id="name" name="name" required maxlength="30" autocomplete="nickname" {{if .D.Code}}autofocus{{end}}></div>
+    <button class="btn primary big" type="submit">Join and play</button>
+  </form>
+  <p class="alt">Are you the owner? <a href="/login">Sign in</a></p>
+</div></main>
+</body></html>{{end}}

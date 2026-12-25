@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "gridline-bastion",
+  "title": "Gridline Bastion",
+  "description": "Hold the core. Pilot a lone turret-skiff through neon waves, hide behind breakable barricades and grab power-ups before the grid is overrun.",
+  "version": "1.0.0",
+  "author": "FlyArcade demo",
+  "entry": "index.html",
+  "cover": "assets/cover.png",
+  "screenshots": ["assets/screenshot-1.png"],
+  "genres": ["action", "arcade"],
+  "tags": ["defense", "twin-stick", "demo"],
+  "orientation": "landscape",
+  "sdkVersion": "1.0.0",
+  "saveSchemaVersion": 1,
+  "features": {
+    "keyboard": true,
+    "mouse": true,
+    "touch": false,
+    "gamepad": true,
+    "score": true,
+    "save": true,
+    "achievements": true,
+    "multiplayer": false
+  },
+  "achievements": [
+    { "id": "first_wave", "title": "Holding the Line", "description": "Clear the first wave." },
+    { "id": "wave_5", "title": "Grid Veteran", "description": "Reach wave 5." },
+    { "id": "untouched", "title": "Not a Scratch", "description": "Clear a wave without the core taking damage." }
+  ]
+}

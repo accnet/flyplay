@@ -1,0 +1,4 @@
+{{define "page"}}{{template "shell-start" .}}
+<p style="margin-top:1rem"><a href="/settings/developer">← Developer &amp; SDK</a> · <a href="/dev/docs/{{.D.Doc}}/raw?dl=1">Download as Markdown</a></p>
+<article class="prose">{{.D.HTML}}</article>
+{{template "shell-end" .}}{{end}}

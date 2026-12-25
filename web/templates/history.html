@@ -1,0 +1,16 @@
+{{define "page"}}{{template "shell-start" .}}
+<div class="page-head"><h1>Play History</h1>
+  <form method="get" action="/history" class="row"><label class="sr" for="who">Player</label>
+    <select id="who" name="who" data-autosubmit><option value="me" {{if or (eq .D.Who "") (eq .D.Who "me")}}selected{{end}}>{{.Session.Profile.Name}} (me)</option><option value="all" {{if eq .D.Who "all"}}selected{{end}}>All players and guests</option>
+    {{range .D.Profiles}}{{if ne .ID $.Session.Profile.ID}}<option value="{{.ID}}" {{if eq $.D.Who .ID}}selected{{end}}>{{.Name}}{{if eq .Kind "guest"}} (guest){{end}}</option>{{end}}{{end}}</select>
+    <noscript><button class="btn" type="submit">Show</button></noscript></form></div>
+{{if .D.Entries}}
+<div class="table-wrap"><table><thead><tr><th>Game</th><th>Player</th><th>Started</th><th>Played</th><th>Score</th><th class="hide-sm">Ended</th></tr></thead><tbody>
+{{range .D.Entries}}<tr><td><a href="/games/{{.GameID}}">{{.GameTitle}}</a>{{if .GameVersion}} <span class="muted small">v{{.GameVersion}}</span>{{end}}</td>
+  <td>{{.ProfileName}}{{if eq .ProfileKind "guest"}} <span class="tag">guest</span>{{end}}</td>
+  <td>{{date .StartedAt}}</td><td class="num">{{dur .Seconds}}</td><td class="num">{{if .Score}}{{deref .Score}}{{else}}—{{end}}</td>
+  <td class="hide-sm">{{if eq .Status "active"}}<span class="tag ok">Playing now</span>{{else if eq .Status "abandoned"}}<span class="tag" title="The browser closed or lost connection; time is counted up to the last heartbeat.">Closed unexpectedly</span>{{else}}<span class="muted">Normally</span>{{end}}</td></tr>{{end}}
+</tbody></table></div>
+<div class="row" style="margin-top:1rem">{{if gt .D.Page 1}}<a class="btn" href="/history?who={{.D.Who}}&page={{.D.Prev}}">Newer</a>{{end}}{{if .D.More}}<a class="btn" href="/history?who={{.D.Who}}&page={{.D.Next}}">Older</a>{{end}}</div>
+{{else}}<div class="empty"><h2>No sessions yet</h2><p>Play time is recorded automatically when a game is played. Only time with the game visible and running counts.</p><p><a class="btn" href="/">Open My Library</a></p></div>{{end}}
+{{template "shell-end" .}}{{end}}

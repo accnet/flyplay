@@ -1,0 +1,56 @@
+{{define "page"}}{{template "shell-start" .}}{{$s := .D.Stage}}
+<div class="page-head"><div><h1>{{if .D.Update}}Review update{{else}}Review import{{end}}</h1>
+<p class="muted" style="margin:.35rem 0 0">{{$s.FileName}} · {{$s.Files}} files · {{bytes $s.Size}}</p></div></div>
+
+{{if .D.Update}}{{$i := .D.Impact}}
+<div class="notice {{if $i.Incompatible}}warn{{else}}ok{{end}}">
+  <strong>Updating {{.D.Update.Title}}</strong> from version {{if .D.Update.Version}}{{.D.Update.Version}}{{else}}(unversioned){{end}} to {{if $s.Version}}{{$s.Version}}{{else}}(unversioned){{end}}.
+  {{if $i.Incompatible}}<br>The new build uses save format {{$i.NewSchema}} (currently {{$i.OldSchema}}). {{$i.Incompatible}} existing save(s) use a different format: they are <strong>kept, not deleted</strong>, but Continue Playing will not offer them unless the game migrates them itself. You can switch back to the previous version at any time.
+  {{else}}<br>Save format is unchanged ({{$i.NewSchema}}): all {{$i.Compatible}} existing save(s) stay loadable. The previous version is kept so you can switch back.{{end}}
+</div>
+{{else}}{{range $s.Duplicates}}
+<div class="notice warn">{{if .Identical}}An identical copy of this package is already installed as{{else}}A game with the same package id is already in your library:{{end}}
+  <a href="/games/{{.GameID}}"><strong>{{.Title}}</strong></a>{{if .Version}} (version {{.Version}}){{end}}.
+  {{if not .Identical}}<a href="/import/{{$s.ID}}?update={{.GameID}}">Install as an update of that game instead</a>, or continue to add it as a separate game.{{end}}
+</div>
+{{end}}{{end}}
+
+<div class="settings" style="grid-template-columns:minmax(0,1fr) minmax(0,22rem)">
+<form method="post" action="/import/{{$s.ID}}" class="panel" id="import-form">{{template "csrf" .}}
+  {{if .D.Update}}<input type="hidden" name="update" value="{{.D.Update.ID}}">{{end}}
+  <h2 style="margin-bottom:1rem">Details</h2>
+  <div class="field"><label for="title">Title</label><input type="text" id="title" name="title" value="{{if .D.Update}}{{.D.Update.Title}}{{else}}{{$s.Title}}{{end}}" required maxlength="100"></div>
+  <div class="field"><label for="description">Description</label><textarea id="description" name="description" maxlength="4000">{{if and .D.Update (not $s.Description)}}{{.D.Update.Description}}{{else}}{{$s.Description}}{{end}}</textarea></div>
+  <div class="form-grid">
+    <div class="field"><label for="author">Author</label><input type="text" id="author" name="author" value="{{if and .D.Update (not $s.Author)}}{{.D.Update.Author}}{{else}}{{$s.Author}}{{end}}" maxlength="80"></div>
+    <div class="field"><label for="orientation">Orientation</label><select id="orientation" name="orientation" style="width:100%">
+      <option value="any" {{if eq $s.Orientation "any"}}selected{{end}}>Any</option><option value="landscape" {{if eq $s.Orientation "landscape"}}selected{{end}}>Landscape</option><option value="portrait" {{if eq $s.Orientation "portrait"}}selected{{end}}>Portrait</option></select></div>
+    <div class="field"><label for="genres">Genres</label><input type="text" id="genres" name="genres" value="{{if and .D.Update (not $s.Genres)}}{{join .D.Update.Genres}}{{else}}{{join $s.Genres}}{{end}}" placeholder="action, puzzle"><div class="hint">Comma separated.</div></div>
+    <div class="field"><label for="tags">Tags</label><input type="text" id="tags" name="tags" value="{{if and .D.Update (not $s.Tags)}}{{join .D.Update.Tags}}{{else}}{{join $s.Tags}}{{end}}" placeholder="retro, 3d"></div>
+  </div>
+  <div class="field"><label for="entry">Entry point</label>
+    {{if $s.EntryCandidates}}<select id="entry" name="entry" required style="width:100%">{{if not $s.Entry}}<option value="">Choose the HTML file that starts the game</option>{{end}}
+      {{range $s.EntryCandidates}}<option value="{{.}}" {{if eq . $s.Entry}}selected{{end}}>{{.}}</option>{{end}}</select>
+    {{else}}<p class="muted">No HTML file found.</p>{{end}}</div>
+  <div class="row" style="margin-top:1.25rem">
+    <button class="btn primary big" type="submit" {{if $s.Report.Errors}}disabled{{end}}>{{if .D.Update}}Install update{{else}}Add to library{{end}}</button>
+    <button class="btn ghost" type="submit" form="discard">Cancel</button>
+  </div>
+</form>
+<div>
+  <div class="panel"><h2 style="margin-bottom:.5rem">Validation</h2>
+    <ul class="issues">
+      {{range $s.Report.Errors}}<li class="e">{{template "icon" "warn"}}<span>{{.Message}}</span></li>{{end}}
+      {{range $s.Report.Warnings}}<li class="w">{{template "icon" "warn"}}<span style="color:var(--text)">{{.Message}}</span></li>{{end}}
+      {{if and (not $s.Report.Errors) (not $s.Report.Warnings)}}<li class="k">{{template "icon" "check"}}<span style="color:var(--text)">Package is valid. No problems found.</span></li>{{end}}
+    </ul>
+  </div>
+  <div class="panel"><h2 style="margin-bottom:.5rem">Integration</h2>
+    <p><span class="tag accent">{{levelName $s.Integration}}</span>{{if not $s.HasManifest}} <span class="tag">Compatibility Mode</span>{{end}}</p>
+    <p class="small muted">{{if eq $s.Integration "basic"}}Play, fullscreen and play-time statistics. Scores and saves need the FlyArcade SDK.{{else if eq $s.Integration "sdk"}}Uses the FlyArcade SDK{{if $s.SDKVersion}} {{$s.SDKVersion}}{{end}} for platform features.{{else}}Score, save, lifecycle and controller input through SDK {{$s.SDKVersion}}.{{end}}</p>
+    {{if $s.Features}}<p class="row" style="gap:.3rem">{{range $k, $v := $s.Features}}{{if $v}}<span class="tag">{{$k}}</span>{{end}}{{end}}</p>{{end}}
+  </div>
+</div>
+</div>
+<form method="post" action="/import/{{$s.ID}}/discard" id="discard">{{template "csrf" .}}</form>
+{{template "shell-end" .}}{{end}}

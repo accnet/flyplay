@@ -1,0 +1,24 @@
+{{define "page"}}{{template "head" .}}{{$g := .D.Game}}
+<body class="player" style="--accent: {{.Accent}}" data-game="{{$g.ID}}" data-mode="{{.D.Mode}}" data-exit="{{.D.Exit}}" data-sandbox="{{.D.Sandbox}}" data-title="{{$g.Title}}">
+<div class="hot" id="hot"></div>
+<header class="pbar" id="pbar">
+  <a class="btn ghost" id="exit" href="{{.D.Exit}}" title="Exit game (saves the session)">{{template "icon" "exit"}}<span class="hide-sm">Exit</span></a>
+  <span class="name">{{$g.Title}}</span>
+  <div class="status">
+    <span class="chip" id="save-chip" hidden>{{template "icon" "save"}}<span id="save-text">Saved</span></span>
+    <span class="chip pad-chip" id="pad-chip" title="Controller status">{{template "icon" "gamepad"}}<span>No controller</span></span>
+    <button class="btn ghost" id="btn-pause" type="button" hidden aria-pressed="false" title="Pause">{{template "icon" "pause"}}</button>
+    <button class="btn ghost" id="btn-mute" type="button" hidden aria-pressed="false" title="Mute">{{template "icon" "volume"}}</button>
+    <button class="btn ghost" id="btn-restart" type="button" title="Restart game">{{template "icon" "restart"}}</button>
+    <button class="btn ghost" id="btn-fs" type="button" title="Fullscreen (F11)">{{template "icon" "expand"}}</button>
+  </div>
+</header>
+<main class="stage" id="stage">
+  <div class="veil" id="veil-loading"><div class="inner"><div class="spinner"></div><h2>{{$g.Title}}</h2><p class="muted" id="loading-text">Loading game…</p></div></div>
+  <div class="veil" id="veil-error" hidden><div class="inner"><h2 id="error-title">The game could not start</h2><p class="muted" id="error-text"></p>
+    <div class="row" style="justify-content:center"><button class="btn primary" id="btn-retry" type="button">Try again</button><a class="btn" href="{{.D.Exit}}">Exit</a></div></div></div>
+</main>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<script src="/static/js/gamepad.js"></script>
+<script src="/static/js/player.js"></script>
+</body></html>{{end}}

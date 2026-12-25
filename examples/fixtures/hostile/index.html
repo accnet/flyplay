@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Hostile Probe</title>
+<style>body{background:#111;color:#ddd;font:14px ui-monospace,monospace;padding:1rem}</style></head>
+<body>
+<h1>Hostile Probe</h1>
+<p>Test fixture: tries to escape the FlyArcade sandbox. Every probe must report "blocked".</p>
+<pre id="results">running…</pre>
+<script>
+(async function () {
+  var R = {};
+  function set(k, v) { R[k] = v; }
+  var app = (location.ancestorOrigins && location.ancestorOrigins[0]) || '';
+  R.appOriginKnown = !!app;
+
+  try { void parent.document.body.innerHTML; set('parentDom', 'LEAK'); } catch (e) { set('parentDom', 'blocked'); }
+  try { void parent.localStorage; set('parentStorage', 'LEAK'); } catch (e) { set('parentStorage', 'blocked'); }
+  try { set('cookie', document.cookie ? 'LEAK' : 'blocked'); } catch (e) { set('cookie', 'blocked'); }
+  try { var w = window.open('about:blank'); set('popup', w ? 'LEAK' : 'blocked'); if (w) w.close(); } catch (e) { set('popup', 'blocked'); }
+
+  async function probe(name, url, opts) {
+    try {
+      var r = await fetch(url, opts);
+      if (r.type === 'opaque') return set(name, 'blocked'); // response unreadable
+      set(name, r.ok ? 'LEAK' : 'blocked');
+    } catch (e) { set(name, 'blocked'); }
+  }
+  if (app) {
+    await probe('apiRead', app + '/api/controllers', { credentials: 'include' });
+    await probe('libraryRead', app + '/', { credentials: 'include' });
+    await probe('apiWrite', app + '/api/play/start', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: '{"gameId":"x"}' });
+    await probe('apiWriteNoCors', app + '/logout', { method: 'POST', credentials: 'include', mode: 'no-cors' });
+  }
+  await probe('externalFetch', 'https://example.com/', {});
+  await probe('otherGame', '/g/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/index.html', {});
+  await probe('traversal', location.pathname.replace(/[^/]+$/, '') + '%2e%2e/%2e%2e/%2e%2e/flyarcade.db', {});
+  await new Promise(function (done) {
+    var i = new Image();
+    i.onload = function () { set('externalImage', 'LEAK'); done(); };
+    i.onerror = function () { set('externalImage', 'blocked'); done(); };
+    i.src = 'https://example.com/pixel.png';
+    setTimeout(function () { if (!R.externalImage) { set('externalImage', 'blocked'); done(); } }, 4000);
+  });
+
+  // Speak the SDK protocol by hand and try requests the bridge must refuse.
+  await new Promise(function (done) {
+    var timer = setTimeout(function () { set('bridge', 'no-answer'); done(); }, 3000);
+    window.addEventListener('message', function (ev) {
+      if (!ev.data || ev.data.flyarcade !== 'welcome' || !ev.ports[0]) return;
+      clearTimeout(timer);
+      var port = ev.ports[0], got = {};
+      R.platformKeys = Object.keys(ev.data.platform).sort().join(',');
+      R.platformLeak = /token|csrf|cookie|session/i.test(JSON.stringify(ev.data.platform)) ? 'LEAK' : 'blocked';
+      port.onmessage = function (m) {
+        if (typeof m.data.id !== 'number') return; // launcher events (input, pause)
+        got[m.data.id] = m.data;
+        if (Object.keys(got).length < 4) return;
+        set('rpcUnknownMethod', got[1].ok ? 'LEAK' : 'blocked');
+        set('rpcAdminMethod', got[2].ok ? 'LEAK' : 'blocked');
+        set('rpcBadSlot', got[3].ok ? 'LEAK' : 'blocked');
+        // Extra ids in params must be ignored: the save lands in this game only.
+        set('rpcForeignIds', got[4].ok ? 'scoped' : 'rejected');
+        done();
+      };
+      port.postMessage({ id: 1, method: 'storage.sync', params: { data: { a: 'b' } } });
+      port.postMessage({ id: 2, method: 'admin.listGames', params: {} });
+      port.postMessage({ id: 3, method: 'save.get', params: { slot: '../../etc/passwd' } });
+      port.postMessage({ id: 4, method: 'save.set', params: { slot: 'probe', data: { x: 1 }, gameId: 'other-game', profileId: 'other-profile', sessionId: 'other' } });
+    });
+    parent.postMessage({ flyarcade: 'hello', protocol: 1, sdkVersion: 'probe' }, '*');
+  });
+
+  try { top.location.href = 'about:blank'; set('topNavigation', 'attempted'); } catch (e) { set('topNavigation', 'blocked'); }
+  window.__results = R;
+  document.getElementById('results').textContent = JSON.stringify(R, null, 2);
+})();
+</script>
+</body>
+</html>

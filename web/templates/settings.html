@@ -1,0 +1,183 @@
+{{define "page"}}{{template "shell-start" .}}
+<div class="page-head"><h1>Settings</h1></div>
+<div class="settings">
+<nav class="subnav" aria-label="Settings sections">{{range .D.Sections}}<a href="/settings/{{.ID}}" {{if eq .ID $.D.Section}}aria-current="page"{{end}}>{{.Name}}</a>{{end}}</nav>
+<div>
+{{if eq .D.Section "general"}}
+<form method="post" action="/settings/general" class="panel">{{template "csrf" .}}
+  <h2>Library</h2><p>How My Library opens.</p>
+  <div class="field"><label for="library_view">Default view</label><select id="library_view" name="library_view"><option value="grid" {{if eq .D.LibraryView "grid"}}selected{{end}}>Cover grid</option><option value="list" {{if eq .D.LibraryView "list"}}selected{{end}}>List</option></select></div>
+  <button class="btn primary" type="submit">Save</button>
+</form>
+<div class="panel"><h2>Session</h2><p>Signed in as owner, playing as {{.Session.Profile.Name}}.</p>
+  <form method="post" action="/logout">{{template "csrf" .}}<button class="btn" type="submit">Sign out</button></form></div>
+
+{{else if eq .D.Section "appearance"}}
+<form method="post" action="/settings/appearance" class="panel">{{template "csrf" .}}
+  <h2>Accent colour</h2><p>Used for focus, buttons and highlights.</p>
+  <div class="swatches field" role="radiogroup" aria-label="Accent colour">{{range .D.Accents}}<label><input type="radio" name="accent" value="{{.}}" {{if eq . $.Accent}}checked{{end}}><span style="background:{{.}}" title="{{.}}"></span></label>{{end}}</div>
+  <h2 style="margin-top:1.25rem">Covers</h2><p>Shape of game covers in the library.</p>
+  <div class="field"><label for="cover_shape">Cover shape</label><select id="cover_shape" name="cover_shape"><option value="portrait" {{if eq .D.CoverShape "portrait"}}selected{{end}}>Portrait 3:4</option><option value="landscape" {{if eq .D.CoverShape "landscape"}}selected{{end}}>Landscape 16:9</option></select></div>
+  <button class="btn primary" type="submit">Save</button>
+</form>
+
+{{else if eq .D.Section "profiles"}}
+<div class="panel"><h2>Players</h2><p>Each player has separate saves, scores and history. Switch player before handing over the controller.</p>
+  <div class="table-wrap"><table><tbody>
+  {{range .D.Profiles}}<tr><td><form method="post" action="/settings/profiles/{{.ID}}/rename" class="row" style="flex-wrap:nowrap">{{template "csrf" $}}<label class="sr" for="n-{{.ID}}">Name</label><input type="text" id="n-{{.ID}}" name="name" value="{{.Name}}" maxlength="40" required style="max-width:14rem"><button class="btn ghost" type="submit">Rename</button></form></td>
+    <td>{{if eq .Kind "owner"}}<span class="tag accent">Owner</span>{{else if eq .Kind "guest"}}<span class="tag">Guest</span>{{else}}<span class="tag">Local</span>{{end}}{{if eq .ID $.Session.Profile.ID}} <span class="tag ok">Playing</span>{{end}}</td>
+    <td class="actions">{{if and (ne .Kind "guest") (ne .ID $.Session.Profile.ID)}}<form method="post" action="/settings/profiles/{{.ID}}/switch">{{template "csrf" $}}<button class="btn" type="submit">Switch to</button></form>{{end}}
+    {{if and (ne .Kind "owner") (ne .ID $.Session.Profile.ID)}}<form method="post" action="/settings/profiles/{{.ID}}/delete" data-confirm="Delete {{.Name}} with all of their saves, scores and history? This cannot be undone.">{{template "csrf" $}}<button class="btn ghost danger" type="submit">Delete</button></form>{{end}}</td></tr>{{end}}
+  </tbody></table></div>
+</div>
+<form method="post" action="/settings/profiles" class="panel">{{template "csrf" .}}<h2>Add a local player</h2><p>For family members who use this console. Guests are created from invitations instead.</p>
+  <div class="row"><label class="sr" for="pname">Name</label><input type="text" id="pname" name="name" maxlength="40" required placeholder="Player name" style="max-width:16rem"><button class="btn primary" type="submit">Add player</button></div></form>
+
+{{else if eq .D.Section "controllers"}}
+<div class="panel" id="controllers" data-games="{{json .D.Games}}">
+  <h2>Controller test</h2><p>Connect a controller by USB or Bluetooth through your operating system, then press any button so the browser can see it.</p>
+  <div class="notice" id="pad-none">No controller detected yet. Press a button on the controller.</div>
+  <div id="pad-ui" hidden>
+    <div class="field"><label for="pad-select">Controller</label><select id="pad-select" style="width:100%"></select></div>
+    <div class="pad">
+      <div class="sticks"><div><div class="stick" id="stick-l"><u></u><i></i></div><p class="small muted" style="text-align:center;margin:.4rem 0 0">Left stick</p></div>
+        <div><div class="stick" id="stick-r"><u></u><i></i></div><p class="small muted" style="text-align:center;margin:.4rem 0 0">Right stick</p></div></div>
+      <div><div class="btns" id="pad-buttons"></div><p class="small muted" style="margin:.6rem 0 0" id="pad-actions">Actions: —</p></div>
+    </div>
+  </div>
+</div>
+<div class="panel" id="mapping-panel" hidden>
+  <h2>Mapping</h2><p>Games that use the FlyArcade SDK read these actions instead of raw buttons. Mappings are saved per controller model, and optionally per game.</p>
+  <div class="form-grid">
+    <div class="field"><label for="map-scope">Applies to</label><select id="map-scope" style="width:100%"><option value="">All games</option></select></div>
+    <div class="field"><label for="deadzone">Stick dead zone: <span id="deadzone-val" class="num">0.15</span></label><input type="range" id="deadzone" min="0" max="0.5" step="0.01" value="0.15" style="width:100%;accent-color:var(--accent)"></div>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Action</th><th>Assigned to</th><th></th></tr></thead><tbody id="map-rows"></tbody></table></div>
+  <div class="row" style="margin-top:1rem"><button class="btn primary" type="button" id="map-save">Save mapping</button><button class="btn" type="button" id="map-reset">Reset to default</button><span class="small muted" id="map-status" aria-live="polite"></span></div>
+</div>
+<div class="panel"><h2>What controllers can do</h2>
+  <ul class="muted" style="margin:.5rem 0 0;padding-left:1.2rem">
+    <li>The launcher itself can be driven with the D-pad or left stick, A to select and B to go back.</li>
+    <li>Games built with the FlyArcade SDK receive mapped actions and work with any controller listed here.</li>
+    <li>Games that read the browser Gamepad API themselves keep their own button layout.</li>
+    <li>A game that only supports keyboard and mouse is not converted automatically; it needs keyboard and mouse.</li>
+  </ul></div>
+<script src="/static/js/gamepad.js" defer></script><script src="/static/js/controllers.js" defer></script>
+
+{{else if eq .D.Section "storage"}}{{$s := .D.Storage}}
+<div class="panel"><h2>Usage</h2>
+  <p>Games use <strong class="num">{{bytes $s.GamesBytes}}</strong>{{if $s.LimitBytes}} of {{bytes $s.LimitBytes}}{{end}}.</p>
+  {{if $s.LimitBytes}}<div class="meter"><i style="width:{{pct $s.GamesBytes $s.LimitBytes}}%"></i></div>{{end}}
+  <div class="stats" style="margin-top:1rem">
+    <div class="stat"><b>{{bytes $s.DBBytes}}</b><span>Database (saves, scores, history)</span></div>
+    <div class="stat"><b>{{bytes $s.CoversBytes}}</b><span>Covers</span></div>
+    <div class="stat"><b>{{bytes $s.BackupsBytes}}</b><span>Backups</span></div>
+    <div class="stat"><b>{{bytes $s.StagingBytes}}</b><span>Temporary uploads</span></div>
+  </div>
+  <p class="small muted" style="margin:.75rem 0 0">Limits: {{.D.Cfg.MaxGameMB}} MB per game, {{.D.Cfg.MaxUploadMB}} MB per upload, {{.D.Cfg.MaxSaveKB}} KB per save. Change them with <code>FLYARCADE_MAX_*</code> settings.</p>
+</div>
+{{if $s.Games}}<div class="panel"><h2 style="margin-bottom:.75rem">Games by size</h2>
+  <div class="table-wrap"><table><thead><tr><th>Game</th><th>Versions kept</th><th>Size</th></tr></thead><tbody>{{range $s.Games}}<tr><td><a href="/games/{{.ID}}">{{.Title}}</a></td><td class="num">{{.Versions}}</td><td class="num">{{bytes .Size}}</td></tr>{{end}}</tbody></table></div></div>{{end}}
+<div class="panel"><h2>Maintenance</h2>
+  {{if $s.MissingFiles}}<div class="notice err"><strong>Files missing on disk</strong> for: {{range $s.MissingFiles}}{{.}}; {{end}}Restore a backup or update these games. Nothing was removed from the database.</div>{{end}}
+  {{if $s.OrphanDirs}}<div class="notice warn"><strong>{{len $s.OrphanDirs}} folder(s)</strong> in the games directory are not linked to any game: {{range $s.OrphanDirs}}<code>{{.}}</code> {{end}}</div>
+  <form method="post" action="/settings/storage/remove-orphans" data-confirm="Delete the unlinked folders? Games in your library and all saves are untouched.">{{template "csrf" .}}<input type="hidden" name="confirm" value="1"><button class="btn danger" type="submit">Remove unlinked folders</button></form>
+  {{else if not $s.MissingFiles}}<p class="muted">Files and database are consistent.</p>{{end}}
+  <form method="post" action="/settings/storage/clean-staging" style="margin-top:.75rem">{{template "csrf" .}}<button class="btn" type="submit">Clear temporary uploads</button></form>
+</div>
+
+{{else if eq .D.Section "network"}}
+<div class="panel"><h2>Access</h2>
+  {{if .D.LocalOnly}}<div class="notice ok">Private: FlyArcade accepts connections from this computer only.</div>
+  {{else}}<div class="notice warn">FlyArcade is reachable from the network on <code>{{.D.Cfg.Bind}}</code>. Anyone who can reach it sees the sign-in page.</div>{{end}}
+  <div class="table-wrap"><table><tbody>
+    <tr><td class="muted">Launcher</td><td><code>{{.D.AppOrigin}}</code></td></tr>
+    <tr><td class="muted">Game origin</td><td><code>{{.D.GameOrigin}}</code> <span class="small muted">(games load from here, isolated from the launcher)</span></td></tr>
+    <tr><td class="muted">Listening on</td><td><code>{{.D.Cfg.Bind}}</code>, ports {{.D.Cfg.Port}} and {{.D.Cfg.GamePort}}</td></tr>
+    <tr><td class="muted">Behind a proxy</td><td>{{if .D.Cfg.TrustProxy}}Yes, forwarded headers are trusted{{else}}No{{end}}</td></tr>
+  </tbody></table></div>
+  <p class="small muted" style="margin:.75rem 0 0">These are set when the server starts (<code>FLYARCADE_BIND</code>, <code>FLYARCADE_PORT</code>, <code>FLYARCADE_GAME_PORT</code>, <code>FLYARCADE_PUBLIC_URL</code>, <code>FLYARCADE_GAME_PUBLIC_URL</code>). For access from outside your home use a VPN or an HTTPS reverse proxy with two host names; see the README.</p>
+</div>
+<form method="post" action="/settings/password" class="panel">{{template "csrf" .}}<h2>Owner password</h2><p>Changing it signs out every other device.</p>
+  <div class="form-grid">
+    <div class="field"><label for="current">Current password</label><input type="password" id="current" name="current" required autocomplete="current-password"></div>
+    <div class="field"><label for="new">New password</label><input type="password" id="new" name="new" required minlength="8" autocomplete="new-password"></div>
+    <div class="field"><label for="new2">Repeat new password</label><input type="password" id="new2" name="new2" required minlength="8" autocomplete="new-password"></div>
+  </div><button class="btn primary" type="submit">Change password</button></form>
+<div class="panel"><h2>How games are contained</h2>
+  <ul class="muted" style="margin:.5rem 0 0;padding-left:1.2rem">
+    <li>Every imported game is treated as untrusted code. It runs in a sandboxed frame on a separate origin and cannot read this launcher, its cookies or other games' data.</li>
+    <li>A game talks to FlyArcade only through the SDK message channel, which accepts a fixed list of requests for the current player and game.</li>
+    <li>Games cannot reach other servers unless you enable "Allow external network" for that game.</li>
+  </ul></div>
+
+{{else if eq .D.Section "developer"}}
+<div class="panel"><h2>Make games for FlyArcade</h2><p>Give these to your AI tool so the game it writes can save scores, checkpoints and use controllers here, while still running on its own.</p>
+  <div class="row">
+    <a class="btn" href="/dev/sdk/flyarcade.js?dl=1">SDK {{.SDKVersion}} (flyarcade.js)</a>
+    <a class="btn" href="/dev/template.zip">Starter game template</a>
+    <a class="btn" href="/dev/game.schema.json?dl=1">Manifest schema</a>
+  </div>
+  <p style="margin:.9rem 0 0"><a href="/dev/docs/sdk">SDK documentation</a> · <a href="/dev/docs/format">Game package format</a></p>
+</div>
+<div class="panel" id="prompt-gen"><h2>Copy AI prompt</h2><p>Choose what the game should support. The prompt contains the real SDK reference, so the AI does not have to guess.</p>
+  <div class="field"><label for="p-idea">Game idea</label><textarea id="p-idea" placeholder="e.g. A top-down space shooter with waves of enemies and a boss every five waves"></textarea></div>
+  <div class="form-grid" style="margin-bottom:.9rem">
+    <label class="check"><input type="checkbox" data-feat="save" checked>Save / checkpoint</label>
+    <label class="check"><input type="checkbox" data-feat="score" checked>Score</label>
+    <label class="check"><input type="checkbox" data-feat="achievements">Achievements</label>
+    <label class="check"><input type="checkbox" data-feat="keyboard" checked>Keyboard</label>
+    <label class="check"><input type="checkbox" data-feat="mouse">Mouse</label>
+    <label class="check"><input type="checkbox" data-feat="gamepad" checked>Controller</label>
+    <label class="check"><input type="checkbox" data-feat="touch">Touch</label>
+  </div>
+  <div class="form-grid">
+    <div class="field"><label for="p-orient">Orientation</label><select id="p-orient" style="width:100%"><option value="landscape">Landscape</option><option value="portrait">Portrait</option><option value="any">Any</option></select></div>
+    <div class="field"><label for="p-sdk">SDK file</label><select id="p-sdk" style="width:100%"><option value="embed">Include the SDK source in the prompt (works everywhere)</option><option value="attach">I will attach flyarcade.js myself (shorter prompt)</option></select></div>
+  </div>
+  <div class="row"><button class="btn primary" type="button" id="p-copy">{{template "icon" "copy"}}Copy prompt</button><button class="btn" type="button" id="p-show">Preview</button><span class="small muted" id="p-status" aria-live="polite"></span></div>
+  <pre id="p-out" hidden style="margin-top:1rem;max-height:24rem;white-space:pre-wrap"></pre>
+</div>
+<div class="panel" id="validator"><h2>Game validator</h2><p>Check a package without installing it. You get the same report as the importer, plus the detected SDK integration level.</p>
+  <div class="row"><label class="btn" for="v-file" tabindex="0" role="button">Choose package</label><input class="sr" type="file" id="v-file" accept=".zip,.html,.htm" tabindex="-1"><span class="small muted" id="v-status" aria-live="polite"></span></div>
+  <div id="v-out" style="margin-top:1rem" hidden></div>
+</div>
+<script src="/static/js/devtools.js" defer></script>
+
+{{else if eq .D.Section "backup"}}
+<div class="panel"><h2>Back up everything</h2><p>One archive with all games, covers, saves, scores, history and settings. The database is snapshotted consistently while FlyArcade keeps running.</p>
+  <form method="post" action="/settings/backup/create" data-busy="Creating backup…">{{template "csrf" .}}<button class="btn primary" type="submit">Create backup now</button></form></div>
+<div class="panel"><h2 style="margin-bottom:.75rem">Backups on this server</h2>
+  {{if .D.Backups}}<div class="table-wrap"><table><thead><tr><th>File</th><th>Created</th><th>Size</th><th></th></tr></thead><tbody>
+  {{range .D.Backups}}<tr><td><code>{{.Name}}</code></td><td>{{date .ModTime}}</td><td class="num">{{bytes .Size}}</td><td class="actions">
+    {{if eq (slice .Name (len (slice .Name 4))) ".zip"}}<a class="btn ghost" href="/settings/backup/{{.Name}}/download">Download</a>
+    <button class="btn ghost" type="button" data-restore="{{.Name}}">Restore…</button>
+    <form method="post" action="/settings/backup/{{.Name}}/delete" data-confirm="Delete this backup file?">{{template "csrf" $}}<button class="btn ghost danger" type="submit">Delete</button></form>
+    {{else}}<span class="small muted">Automatic database snapshot</span>{{end}}</td></tr>{{end}}
+  </tbody></table></div>{{else}}<p class="muted">No backups yet.</p>{{end}}
+  <p class="small muted" style="margin:.75rem 0 0">Backups are stored in <code>data/backups</code>. Keep a copy on another disk: a backup on the same drive does not protect against drive failure.</p>
+</div>
+<div class="panel"><h2>Restore from a file</h2><p>Upload a backup archive made by FlyArcade. It is added to the list above; nothing changes until you choose Restore.</p>
+  <div class="row"><label class="btn" for="b-file" tabindex="0" role="button">Choose backup file</label><input class="sr" type="file" id="b-file" accept=".zip" tabindex="-1" data-backup-upload><span class="small muted" id="b-status" aria-live="polite"></span></div></div>
+<dialog id="restore-dialog" class="panel" style="color:var(--text);max-width:30rem">
+  <form method="post" id="restore-form" data-busy="Restoring…">{{template "csrf" .}}
+    <h2>Restore this backup?</h2>
+    <p class="muted">The whole library and all progress are replaced with the backup <code id="restore-name"></code>. Your current data is moved to <code>data/backups/pre-restore-…</code>, not deleted. You will sign in again afterwards.</p>
+    <div class="field"><label for="restore-confirm">Type RESTORE to confirm</label><input type="text" id="restore-confirm" name="confirm" autocomplete="off" required></div>
+    <div class="row"><button class="btn danger" type="submit">Restore</button><button class="btn ghost" type="button" data-close>Cancel</button></div>
+  </form></dialog>
+
+{{else if eq .D.Section "about"}}
+<div class="panel"><h2>FlyArcade {{.Version}}</h2><p>Personal AI Game Console. Your games, your server, your progress.</p>
+  <div class="table-wrap"><table><tbody>
+    <tr><td class="muted">Version</td><td>{{.Version}}</td></tr>
+    <tr><td class="muted">Game SDK</td><td>{{.SDKVersion}}</td></tr>
+    <tr><td class="muted">Database schema</td><td class="num">{{.D.Schema}}</td></tr>
+    <tr><td class="muted">Games installed</td><td class="num">{{.D.Games}}</td></tr>
+    <tr><td class="muted">Data directory</td><td><code>{{.D.DataDir}}</code></td></tr>
+    <tr><td class="muted">Runtime</td><td>{{.D.Go}} on {{.D.OS}}</td></tr>
+  </tbody></table></div>
+  <p class="small muted" style="margin:.75rem 0 0">FlyArcade runs entirely on this machine and makes no outbound connections.</p></div>
+{{end}}
+</div></div>
+{{template "shell-end" .}}{{end}}

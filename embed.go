@@ -3,7 +3,7 @@ package flyarcade
 
 import "embed"
 
-//go:embed web/static web/templates migrations sdk docs/SDK.md docs/GAME-FORMAT.md
+//go:embed web/static all:web/templates migrations sdk docs/SDK.md docs/GAME-FORMAT.md
 var Assets embed.FS
 
 // Version is the application version (overridable with -ldflags).
