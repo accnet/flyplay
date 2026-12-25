@@ -1,0 +1,8 @@
+/data/
+/dist/
+/flyarcade
+/flyarcade.exe
+*.env
+!.env.example
+node_modules/
+/e2e/.out/
