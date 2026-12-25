@@ -1,6 +1,6 @@
 # 0008 — One owner password, local profiles, invitation-bound guests
 
-Status: accepted
+Status: accepted; the single-credential part is superseded by [0012](0012-accounts-and-google-sign-in.md)
 
 ## Decision
 - One owner credential. Player profiles are local identities for separate progress, not accounts; switching needs no password.

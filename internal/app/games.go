@@ -68,6 +68,7 @@ type ListQuery struct {
 	Sort       string // recent | added | title | playtime
 	Favorites  bool
 	Collection string
+	Genre      string
 }
 
 const gameCols = `g.id,g.package_id,g.title,g.description,g.author,g.genres,g.tags,g.orientation,g.cover_file,g.current_version_id,
@@ -108,6 +109,10 @@ func (a *App) ListGames(profileID string, q ListQuery) ([]*Game, error) {
 	}
 	if q.Favorites {
 		sqlText += " AND g.favorite=1"
+	}
+	if q.Genre != "" {
+		args = append(args, q.Genre)
+		sqlText += fmt.Sprintf(" AND EXISTS (SELECT 1 FROM json_each(g.genres) WHERE lower(value)=lower(?%d))", len(args))
 	}
 	if q.Collection != "" {
 		args = append(args, q.Collection)

@@ -1,7 +1,7 @@
 # FlyPlay — guide for Claude Code
 
 Self-hosted personal game console: one Go binary serving a launcher and
-sandboxed HTML games. V1.0.0 is implemented and tested. Read `PLAN.md`
+sandboxed HTML games (formerly FlyArcade). V1.1.0 is implemented and tested. Read `PLAN.md`
 (Vietnamese: analysis, critique, phase status) and `TASKS.md` before starting
 new work; open items are the unchecked boxes there and `docs/ROADMAP.md`.
 
@@ -35,14 +35,16 @@ add it to the product.
 | `web/templates`, `web/static` | pages, `css/app.css` design system, launcher JS, vendored HTMX |
 | `sdk/` | `flyplay.js`, `game.schema.json`, starter template, tests |
 | `examples/` | demo game + import fixtures (incl. `fixtures/hostile`) |
-| `e2e/run.cjs` | 18 browser scenarios; starts its own server on 18484/18485 |
+| `e2e/run.cjs` | 19 browser scenarios; starts its own server on 18484/18485 |
 | `docs/`, `docs/decisions/` | product, architecture, security, API, test plan, ADRs |
 
 ## Rules that must not be broken
 
 - **Imported games are untrusted code.** Never execute anything from a package on the server. Never pass a cookie, session, CSRF or other credential into a game. Game files are served only from the game listener under a play token; the iframe sandbox never gets `allow-same-origin`.
 - Games reach the server only via SDK → launcher `MessagePort` → `POST /api/play/{sid}/rpc`. The server derives game and profile from the play session, never from the message.
-- Every non-GET route goes through `wrap` (CSRF + same-origin). Owner routes use `s.owner(...)`, player routes `s.player(...)` plus `app.CanPlay`. A new route needs a line in the guest/anonymous tests in `internal/httpd/httpd_test.go`.
+- Every non-GET route goes through `wrap` (CSRF + same-origin). Owner routes use `s.owner(...)`, routes for any account (owner or member) `s.account(...)`, player routes `s.player(...)` plus `app.CanPlay`. A new route needs a line in the guest/anonymous tests in `internal/httpd/httpd_test.go` and, if owner-only, in the member test in `internal/httpd/accounts_test.go`.
+- Accounts (ADR 0012): registration closed by default; Google sign-in only when both `FLYPLAY_GOOGLE_*` variables are set, and never auto-merged by email; the product sends no email. Owner-only controls in templates sit behind `.Owner`.
+- Never log passwords, OAuth codes or the Google client secret.
 - No inline `<script>` in templates (launcher CSP is `script-src 'self'`).
 - Never log passwords, tokens or invitation codes.
 - Do not delete games or saves silently: confirmations, backups and version history are deliberate.
@@ -60,5 +62,5 @@ add it to the product.
 ## Known gaps (state them honestly, do not paper over)
 
 Physical controllers, Firefox/Safari and run-time on Windows/macOS are
-untested; no IndexedDB / service workers / file-URL workers in the sandbox;
+untested; Google sign-in is tested only against a fake provider; no IndexedDB / service workers / file-URL workers in the sandbox;
 play tokens are in memory; backups are manual. Details: `docs/TEST-PLAN.md`.

@@ -1,16 +1,16 @@
 {{define "page"}}{{template "shell-start" .}}
 <div class="page-head"><h1>Settings</h1></div>
 <div class="settings">
-<nav class="subnav" aria-label="Settings sections">{{range .D.Sections}}<a href="/settings/{{.ID}}" {{if eq .ID $.D.Section}}aria-current="page"{{end}}>{{.Name}}</a>{{end}}</nav>
-<div>
+<nav class="tabs" aria-label="Settings sections">{{range .D.Sections}}<a href="/settings/{{.ID}}" {{if eq .ID $.D.Section}}aria-current="page"{{end}}>{{.Name}}</a>{{end}}</nav>
+<div class="tabpanel">
 {{if eq .D.Section "general"}}
 <form method="post" action="/settings/general" class="panel">{{template "csrf" .}}
   <h2>Library</h2><p>How My Library opens.</p>
   <div class="field"><label for="library_view">Default view</label><select id="library_view" name="library_view"><option value="grid" {{if eq .D.LibraryView "grid"}}selected{{end}}>Cover grid</option><option value="list" {{if eq .D.LibraryView "list"}}selected{{end}}>List</option></select></div>
   <button class="btn primary" type="submit">Save</button>
 </form>
-<div class="panel"><h2>Session</h2><p>Signed in as owner, playing as {{.Session.Profile.Name}}.</p>
-  <form method="post" action="/logout">{{template "csrf" .}}<button class="btn" type="submit">Sign out</button></form></div>
+<div class="panel"><h2>Session</h2><p>Signed in as {{.Session.User.Name}} (owner), playing as {{.Session.Profile.Name}}.</p>
+  <div class="row"><a class="btn" href="/account">Open Account</a><form method="post" action="/logout">{{template "csrf" .}}<button class="btn" type="submit">Sign out</button></form></div></div>
 
 {{else if eq .D.Section "appearance"}}
 <form method="post" action="/settings/appearance" class="panel">{{template "csrf" .}}
@@ -24,14 +24,35 @@
 {{else if eq .D.Section "profiles"}}
 <div class="panel"><h2>Players</h2><p>Each player has separate saves, scores and history. Switch player before handing over the controller.</p>
   <div class="table-wrap"><table><tbody>
-  {{range .D.Profiles}}<tr><td><form method="post" action="/settings/profiles/{{.ID}}/rename" class="row" style="flex-wrap:nowrap">{{template "csrf" $}}<label class="sr" for="n-{{.ID}}">Name</label><input type="text" id="n-{{.ID}}" name="name" value="{{.Name}}" maxlength="40" required style="max-width:14rem"><button class="btn ghost" type="submit">Rename</button></form></td>
+  {{range .D.Profiles}}{{if ne .Account "member"}}<tr><td><form method="post" action="/settings/profiles/{{.ID}}/rename" class="row" style="flex-wrap:nowrap">{{template "csrf" $}}<label class="sr" for="n-{{.ID}}">Name</label><input type="text" id="n-{{.ID}}" name="name" value="{{.Name}}" maxlength="40" required style="max-width:14rem"><button class="btn ghost" type="submit">Rename</button></form></td>
     <td>{{if eq .Kind "owner"}}<span class="tag accent">Owner</span>{{else if eq .Kind "guest"}}<span class="tag">Guest</span>{{else}}<span class="tag">Local</span>{{end}}{{if eq .ID $.Session.Profile.ID}} <span class="tag ok">Playing</span>{{end}}</td>
     <td class="actions">{{if and (ne .Kind "guest") (ne .ID $.Session.Profile.ID)}}<form method="post" action="/settings/profiles/{{.ID}}/switch">{{template "csrf" $}}<button class="btn" type="submit">Switch to</button></form>{{end}}
-    {{if and (ne .Kind "owner") (ne .ID $.Session.Profile.ID)}}<form method="post" action="/settings/profiles/{{.ID}}/delete" data-confirm="Delete {{.Name}} with all of their saves, scores and history? This cannot be undone.">{{template "csrf" $}}<button class="btn ghost danger" type="submit">Delete</button></form>{{end}}</td></tr>{{end}}
+    {{if and (ne .Kind "owner") (ne .ID $.Session.Profile.ID)}}<form method="post" action="/settings/profiles/{{.ID}}/delete" data-confirm="Delete {{.Name}} with all of their saves, scores and history? This cannot be undone.">{{template "csrf" $}}<button class="btn ghost danger" type="submit">Delete</button></form>{{end}}</td></tr>{{end}}{{end}}
   </tbody></table></div>
 </div>
-<form method="post" action="/settings/profiles" class="panel">{{template "csrf" .}}<h2>Add a local player</h2><p>For family members who use this console. Guests are created from invitations instead.</p>
+<form method="post" action="/settings/profiles" class="panel">{{template "csrf" .}}<h2>Add a local player</h2><p>For family members who share your sign-in on this console. People with their own account are listed under Accounts; guests are created from invitations.</p>
   <div class="row"><label class="sr" for="pname">Name</label><input type="text" id="pname" name="name" maxlength="40" required placeholder="Player name" style="max-width:16rem"><button class="btn primary" type="submit">Add player</button></div></form>
+
+{{else if eq .D.Section "accounts"}}
+<form method="post" action="/settings/accounts/registration" class="panel">{{template "csrf" .}}
+  <h2>New accounts</h2><p>Members sign in with their own email, play every game in the library and keep their own saves and history. They cannot add, change or remove games, send invitations or open Settings.</p>
+  <div class="stack field">
+    <label class="check"><input type="radio" name="registration" value="closed" {{if not .D.Open}}checked{{end}}>Closed: nobody can create an account</label>
+    <label class="check"><input type="radio" name="registration" value="open" {{if .D.Open}}checked{{end}}>Open: anyone who can reach this console can create an account</label>
+  </div>
+  <button class="btn primary" type="submit">Save</button>
+  <p class="small muted" style="margin:.75rem 0 0">Google sign-in is {{if .D.Google}}<strong>on</strong>{{else}}off. To turn it on, set <code>FLYPLAY_GOOGLE_CLIENT_ID</code> and <code>FLYPLAY_GOOGLE_CLIENT_SECRET</code> and restart; see the README{{end}}.</p>
+</form>
+<div class="panel"><h2 style="margin-bottom:.75rem">Accounts</h2>
+  <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Sign-in</th><th>Created</th><th></th></tr></thead><tbody>
+  {{range .D.Users}}<tr><td><strong>{{.Name}}</strong> {{if eq .Role "owner"}}<span class="tag accent">Owner</span>{{end}}</td><td class="muted">{{if .Email}}{{.Email}}{{else}}—{{end}}</td>
+    <td class="muted">{{if .HasPassword}}Password{{end}}{{if and .HasPassword .HasGoogle}} · {{end}}{{if .HasGoogle}}Google{{end}}</td><td class="muted">{{date .CreatedAt}}</td>
+    <td class="actions">{{if eq .Role "member"}}<details class="inline"><summary class="btn ghost">New password</summary>
+      <form method="post" action="/settings/accounts/{{.ID}}/password" class="row">{{template "csrf" $}}<label class="sr" for="np-{{.ID}}">New password for {{.Name}}</label><input type="password" id="np-{{.ID}}" name="new" minlength="10" required autocomplete="new-password" placeholder="At least 10 characters" style="max-width:14rem"><button class="btn" type="submit">Set</button></form></details>
+      <form method="post" action="/settings/accounts/{{.ID}}/delete" data-confirm="Delete the account of {{.Name}} with all of their saves, scores and history? This cannot be undone.">{{template "csrf" $}}<button class="btn ghost danger" type="submit">Delete</button></form>{{end}}</td></tr>{{end}}
+  </tbody></table></div>
+  <p class="small muted" style="margin:.75rem 0 0">FlyPlay sends no email, so there is no self-service password reset: set a new password here and tell the member.</p>
+</div>
 
 {{else if eq .D.Section "controllers"}}
 <div class="panel" id="controllers" data-games="{{json .D.Games}}">
@@ -98,12 +119,7 @@
   </tbody></table></div>
   <p class="small muted" style="margin:.75rem 0 0">These are set when the server starts (<code>FLYPLAY_BIND</code>, <code>FLYPLAY_PORT</code>, <code>FLYPLAY_GAME_PORT</code>, <code>FLYPLAY_PUBLIC_URL</code>, <code>FLYPLAY_GAME_PUBLIC_URL</code>). For access from outside your home use a VPN or an HTTPS reverse proxy with two host names; see the README.</p>
 </div>
-<form method="post" action="/settings/password" class="panel">{{template "csrf" .}}<h2>Owner password</h2><p>Changing it signs out every other device.</p>
-  <div class="form-grid">
-    <div class="field"><label for="current">Current password</label><input type="password" id="current" name="current" required autocomplete="current-password"></div>
-    <div class="field"><label for="new">New password</label><input type="password" id="new" name="new" required minlength="8" autocomplete="new-password"></div>
-    <div class="field"><label for="new2">Repeat new password</label><input type="password" id="new2" name="new2" required minlength="8" autocomplete="new-password"></div>
-  </div><button class="btn primary" type="submit">Change password</button></form>
+<div class="panel"><h2>Passwords</h2><p>Change your own password and see signed-in devices on the <a href="/account">Account</a> page. Members' passwords are managed under <a href="/settings/accounts">Accounts</a>.</p></div>
 <div class="panel"><h2>How games are contained</h2>
   <ul class="muted" style="margin:.5rem 0 0;padding-left:1.2rem">
     <li>Every imported game is treated as untrusted code. It runs in a sandboxed frame on a separate origin and cannot read this launcher, its cookies or other games' data.</li>
@@ -177,7 +193,7 @@
     <tr><td class="muted">Data directory</td><td><code>{{.D.DataDir}}</code></td></tr>
     <tr><td class="muted">Runtime</td><td>{{.D.Go}} on {{.D.OS}}</td></tr>
   </tbody></table></div>
-  <p class="small muted" style="margin:.75rem 0 0">FlyPlay runs entirely on this machine and makes no outbound connections.</p></div>
+  <p class="small muted" style="margin:.75rem 0 0">FlyPlay runs entirely on this machine. It contacts another server only for Google sign-in, and only when the owner has configured it.</p></div>
 {{end}}
 </div></div>
 {{template "shell-end" .}}{{end}}

@@ -2,7 +2,8 @@
 
 **Máy chơi game cá nhân tự host.** Bạn đưa các game HTML do mình tạo (hoặc tạo
 bằng AI) vào máy của mình, rồi chơi trên trình duyệt bằng bàn phím hoặc tay cầm.
-Không tài khoản đám mây, không quảng cáo, không cần Internet sau khi cài.
+Không tài khoản đám mây, không quảng cáo, không cần Internet sau khi cài
+(trừ khi bạn tự bật đăng nhập Google).
 
 *Your games, your server, your progress.*
 
@@ -12,6 +13,7 @@ Không tài khoản đám mây, không quảng cáo, không cần Internet sau k
 - Lưu điểm, save, thành tích, thời gian chơi theo từng người chơi
 - Điều khiển bằng tay cầm (cả giao diện lẫn trong game)
 - Mời bạn bè chơi **một** game bằng mã có hạn, thu hồi được ngay
+- Tài khoản cho người nhà/bạn bè: đăng nhập bằng email + mật khẩu, tùy chọn đăng nhập Google; mỗi người có tiến trình riêng
 - Sao lưu và khôi phục toàn bộ bằng một file
 - SDK nhỏ + mẫu prompt để AI viết game tương thích
 
@@ -66,6 +68,8 @@ Tạo file `flyplay.env` cạnh file chạy (hoặc `.env` cạnh `compose.yaml`
 | `FLYPLAY_TRUST_PROXY` | `false` | Chỉ bật khi có reverse proxy của bạn đứng trước. |
 | `FLYPLAY_MAX_UPLOAD_MB` / `_MAX_GAME_MB` / `_MAX_LIBRARY_MB` / `_MAX_FILES` / `_MAX_SAVE_KB` | 256 / 512 / 20480 / 5000 / 1024 | Giới hạn. |
 
+| `FLYPLAY_GOOGLE_CLIENT_ID`, `FLYPLAY_GOOGLE_CLIENT_SECRET` | trống | Bật đăng nhập Google (xem bên dưới). Đặt cả hai hoặc bỏ cả hai. |
+
 Không có biến nào để đặt mật khẩu: mật khẩu được tạo trên trình duyệt ở lần
 chạy đầu và chỉ lưu dạng băm.
 
@@ -110,13 +114,40 @@ Router gia đình dùng NAT nên bạn bè ngoài mạng **không** tự vào đ
 | Menu trong game | `Esc` hoặc nút **Start** của tay cầm: tạm dừng, âm lượng, toàn màn hình, thoát |
 | Cập nhật game | Trang game → **Manage → Update** (bản cũ và save được giữ lại, có thể quay về) |
 | Mời bạn | **Invitations** → chọn game, thời hạn, số lượt → gửi mã → bạn mở `/join` |
-| Thêm người chơi trong nhà | **Settings → Player Profiles** (mỗi người có tiến trình riêng) |
+| Thêm người chơi trong nhà | **Settings → Player Profiles** (dùng chung phiên của chủ máy, mỗi người có tiến trình riêng) |
+| Cho người khác tài khoản riêng | **Settings → Accounts** → mở *New accounts* → họ vào `/signup`. Xong có thể đóng lại. |
+| Tài khoản của bạn | Bấm ảnh đại diện góc phải: đổi tên, email, mật khẩu, kết nối Google, xem và đăng xuất các thiết bị |
 | Tay cầm | **Settings → Controllers**: thử nút, vùng chết, gán nút theo game |
 | Sao lưu | **Settings → Backup & Restore** → Create backup → tải file `.zip` về nơi an toàn |
 | Tạo game bằng AI | **Settings → Developer & SDK** → *Copy AI prompt*, dán vào công cụ AI, nhập file kết quả |
 
-**Quên mật khẩu:** dừng FlyPlay rồi chạy `flyplay -reset-password`
+**Quên mật khẩu:** FlyPlay không gửi email nên không có "quên mật khẩu" tự phục vụ.
+Thành viên nhờ chủ máy đặt mật khẩu mới ở **Settings → Accounts**. Chủ máy thì dừng
+FlyPlay rồi chạy `flyplay -reset-password`
 (Docker: `docker compose run --rm -i flyplay -reset-password`).
+
+### Tài khoản và quyền
+
+| Vai trò | Được làm |
+|---|---|
+| **Owner** (chủ máy, duy nhất) | Mọi thứ |
+| **Member** (tài khoản đăng ký) | Xem thư viện, chơi mọi game, có save/điểm/lịch sử riêng, quản lý tài khoản của mình. Không thêm/sửa/xóa game, không tạo lời mời, không vào Settings |
+| **Guest** (mã mời) | Chỉ một game được mời, đến khi mã hết hạn hoặc bị thu hồi |
+
+Đăng ký **mặc định tắt**. Email chỉ là tên đăng nhập, không được xác minh.
+
+### Bật đăng nhập Google (tùy chọn)
+
+1. Trong Google Cloud Console tạo *OAuth client ID* loại **Web application**.
+2. Thêm *Authorized redirect URI*: `<địa chỉ FlyPlay>/auth/google/callback`
+   (ví dụ `http://localhost:8484/auth/google/callback`; Google chỉ chấp nhận `http` với `localhost`, còn lại phải là HTTPS).
+3. Đặt `FLYPLAY_GOOGLE_CLIENT_ID` và `FLYPLAY_GOOGLE_CLIENT_SECRET`, khởi động lại.
+
+Khi bật, đăng nhập Google cần Internet và là kết nối ra ngoài duy nhất của FlyPlay.
+Tài khoản Google không tự nhập vào tài khoản email có sẵn: hãy đăng nhập rồi bấm
+**Connect Google** trong trang Account. Người mới chỉ tạo được tài khoản bằng Google khi đăng ký đang mở.
+
+**Nâng cấp từ bản 1.0:** lần đăng nhập đầu, nhập email bạn muốn dùng cùng mật khẩu chủ máy cũ; email đó được gắn vào tài khoản chủ máy.
 
 **Nâng cấp:** dừng, thay file chạy (hoặc image), chạy lại. Trước khi nâng cấu
 trúc dữ liệu, FlyPlay tự lưu một bản sao database vào `data/backups/`.
@@ -136,6 +167,9 @@ trúc dữ liệu, FlyPlay tự lưu một bản sao database vào `data/backups
 - Trong sandbox không có IndexedDB, service worker, cookie thật; Web Worker chỉ chạy từ `blob:`. `localStorage` được giả lập và lưu theo người chơi.
 - Khởi động lại máy chủ sẽ kết thúc ván đang chơi (tiến trình đã lưu vẫn còn).
 - Sao lưu là thao tác thủ công; chưa có lịch tự động.
+- Đăng nhập Google mới được kiểm thử với máy chủ giả lập, **chưa thử với Google thật** (cần Client ID của bạn).
+- Không gửi email: không xác minh địa chỉ, không tự đặt lại mật khẩu.
+- Dữ liệu và biến môi trường tạo dưới tên cũ FlyArcade (`flyarcade.db`, `FLYARCADE_*`) không được tự chuyển sang.
 - Chưa có MCP server (mới thiết kế), chưa có bản dịch giao diện.
 
 ## Phát triển

@@ -28,7 +28,7 @@ func (s *Server) playPage(w http.ResponseWriter, r *http.Request) {
 		mode = "continue"
 	}
 	exit := "/games/" + g.ID
-	if !ses.IsOwner() {
+	if !ses.HasAccount() {
 		exit = "/guest"
 	}
 	s.render(w, r, "play", map[string]any{"Title": g.Title, "Game": g, "Mode": mode, "Exit": exit, "Sandbox": gameSandbox})
@@ -80,7 +80,7 @@ func (s *Server) playStart(w http.ResponseWriter, r *http.Request) {
 			"protocol":     flyplay.ProtocolVersion,
 			"sdkVersion":   flyplay.SDKVersion,
 			"host":         map[string]any{"name": "FlyPlay", "version": flyplay.Version},
-			"player":       map[string]any{"name": ses.Profile.Name, "guest": !ses.IsOwner()},
+			"player":       map[string]any{"name": ses.Profile.Name, "guest": !ses.HasAccount()},
 			"game":         map[string]any{"id": pkg, "title": g.Title, "version": g.Version, "saveSchemaVersion": g.SaveSchemaVersion},
 			"launch":       ps.Launch,
 			"limits":       map[string]any{"saveBytes": s.cfg.MaxSaveKB << 10, "saveSlots": 20},

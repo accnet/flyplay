@@ -14,6 +14,7 @@ const ex = path.join(root, 'dist', 'examples');
 const PORT = 18484, GPORT = 18485;
 const APP = `http://127.0.0.1:${PORT}`, GAME = `http://127.0.0.1:${GPORT}`;
 const PASSWORD = 'correct horse battery';
+const EMAIL = 'tu@example.com';
 const shots = process.argv.includes('--shots');
 
 const results = [];
@@ -78,6 +79,7 @@ async function main() {
     await page.waitForURL(/\/setup$/);
     await shot('01-setup');
     await page.fill('#name', 'Tu');
+    await page.fill('#email', EMAIL);
     await page.fill('#password', PASSWORD);
     await page.fill('#password2', PASSWORD);
     await page.click('button[type=submit]');
@@ -85,7 +87,7 @@ async function main() {
     assert.match(await page.textContent('.empty h2'), /library is empty/);
     await shot('02-empty-library');
     // Setup cannot be repeated.
-    const again = await page.request.post(APP + '/setup', { form: { name: 'x', password: 'another-pass-1', password2: 'another-pass-1' }, maxRedirects: 0 });
+    const again = await page.request.post(APP + '/setup', { form: { name: 'x', email: 'x@example.com', password: 'another-pass-1', password2: 'another-pass-1' }, maxRedirects: 0 });
     assert.equal(again.status(), 403);
   });
 
@@ -345,6 +347,7 @@ async function main() {
     await page.fill('#restore-confirm', 'RESTORE');
     await page.click('#restore-form button[type=submit]');
     await page.waitForURL(/\/login$/, { timeout: 30000 });
+    await page.fill('#email', EMAIL);
     await page.fill('#password', PASSWORD);
     await page.click('button[type=submit]');
     await page.waitForURL(APP + '/');
@@ -435,7 +438,7 @@ async function main() {
   await step('17. responsive layouts do not overflow', async () => {
     for (const [name, w, h] of [['mobile', 390, 844], ['tablet', 820, 1180]]) {
       await page.setViewportSize({ width: w, height: h });
-      for (const u of ['/', '/games/' + ids.bastion, '/invitations', '/settings/storage', '/history', '/add']) {
+      for (const u of ['/', '/games/' + ids.bastion, '/invitations', '/settings/storage', '/settings/accounts', '/account', '/history', '/add']) {
         await page.goto(APP + u);
         const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         assert.ok(over <= 1, `${name} ${u} overflows by ${over}px`);
@@ -450,7 +453,83 @@ async function main() {
     await shot('15-controllers');
   });
 
-  await step('18. no uncaught script errors in the launcher', async () => {
+  await step('18. accounts: sign up, member view, account page, owner management', async () => {
+    const mctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: shots ? 2 : 1 });
+    const m = await mctx.newPage();
+    m.on('pageerror', (e) => consoleErrors.push(String(e)));
+    // Closed until the owner opens registration.
+    await m.goto(APP + '/signup');
+    assert.match(await m.textContent('.notice'), /turned off/);
+    assert.equal(await m.locator('form[action="/signup"]').count(), 0);
+    await page.goto(APP + '/settings/accounts');
+    await page.check('input[name=registration][value=open]');
+    await page.click('form[action="/settings/accounts/registration"] button[type=submit]');
+    await page.waitForURL(/\/settings\/accounts$/);
+    // A new person creates an account.
+    await m.goto(APP + '/login');
+    await shot('16-login', m);
+    await m.click('a[href="/signup"]');
+    await m.fill('#name', 'Mai');
+    await m.fill('#email', 'mai@example.com');
+    await m.fill('#password', 'member password 1');
+    await m.fill('#password2', 'member password 1');
+    await shot('17-signup', m);
+    await m.click('form[action="/signup"] button[type=submit]');
+    await m.waitForURL(APP + '/');
+    // Member sees the library but no management controls.
+    assert.equal(await m.locator('#grid .card').count(), 4);
+    for (const sel of ['a[href="/add"]', 'a[href="/settings"]', 'a[href="/invitations"]'])
+      assert.equal(await m.locator('.topnav ' + sel).count(), 0, 'member must not see ' + sel);
+    await shot('18-member-library', m);
+    for (const u of ['/settings/general', '/add', '/invitations', '/games/' + ids.bastion + '/export'])
+      assert.equal((await m.request.get(APP + u, { maxRedirects: 0 })).status(), 403, 'member GET ' + u);
+    await m.goto(APP + '/games/' + ids.bastion);
+    assert.equal(await m.locator('text=Remove game').count(), 0);
+    // The member's progress is their own: the owner's score is not theirs.
+    assert.ok(!(await m.textContent('.stats')).includes(String(ids.score)), 'member starts with empty stats');
+    await m.goto(APP + '/play/' + ids.tap);
+    const frame = await waitGameFrame(m);
+    assert.equal(await frame.textContent('#best'), '0', 'member has separate compatibility storage');
+    await exitGame(m);
+    // Account page: rename, change password, sessions.
+    await m.click('.topnav .avatar');
+    await m.waitForURL(/\/account$/);
+    await m.fill('#name', 'Mai N');
+    await m.click('form[action="/account/profile"] button[type=submit]');
+    await m.waitForURL(/\/account$/);
+    assert.match(await m.textContent('.idcard .who'), /Mai N/);
+    assert.match(await m.textContent('.table-wrap'), /This device/);
+    await shot('19-account', m);
+    await m.fill('#current', 'member password 1');
+    await m.fill('#new', 'member password 2');
+    await m.fill('#new2', 'member password 2');
+    await m.click('form[action="/account/password"] button[type=submit]');
+    await m.waitForURL(/\/account$/);
+    // Sign out and back in with the new password.
+    await m.click('form[action="/logout"] button');
+    await m.waitForURL(/\/login$/);
+    await m.fill('#email', 'mai@example.com');
+    await m.fill('#password', 'member password 1');
+    await m.click('form[action="/login"] button[type=submit]');
+    await m.waitForURL(/\/login$/);
+    assert.match(await m.textContent('.notice.err'), /Wrong email or password/);
+    await m.fill('#email', 'mai@example.com');
+    await m.fill('#password', 'member password 2');
+    await m.click('form[action="/login"] button[type=submit]');
+    await m.waitForURL(APP + '/');
+    // The owner sees the member and can remove the account; the member is signed out at once.
+    await page.goto(APP + '/settings/accounts');
+    assert.match(await page.textContent('.tabpanel'), /mai@example\.com/);
+    await shot('20-settings-accounts');
+    page.once('dialog', (d) => d.accept());
+    await page.click('form[action$="/delete"] button');
+    await page.waitForFunction(() => !document.querySelector('.tabpanel').textContent.includes('mai@example.com'));
+    await m.goto(APP + '/');
+    await m.waitForURL(/\/login$/);
+    await mctx.close();
+  });
+
+  await step('19. no uncaught script errors in the launcher', async () => {
     assert.deepEqual(consoleErrors, []);
   });
 }

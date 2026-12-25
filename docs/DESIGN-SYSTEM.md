@@ -39,8 +39,10 @@ Icons are one SVG sprite (`icons.svg`), drawn for this project.
 
 ## Layout
 
-- > 900 px: fixed 216 px sidebar + content.
-- ≤ 900 px: the sidebar collapses into a compact navigation bar; content is single column and wide tables scroll inside their own container.
+- Dark theme only, game-store style: a sticky top navigation bar (brand, pill links, controller chip, Add Game, account avatar), a featured "Continue playing" hero, pill shelves for genres and collections. No sidebar and no thick accent borders ([ADR 0012](decisions/0012-accounts-and-google-sign-in.md)).
+- Settings sections are horizontal tabs with an underline on the active one.
+- Sign-in, sign-up, setup and join share a two-panel layout (art left, form right; form only on phones).
+- ≤ 900 px: the navigation links move to a fixed bottom bar with icons; content is single column and wide tables scroll inside their own container.
 - ≥ 1800 px (TV): the base font size grows to 18 px so the UI stays readable from a couch.
 - Cover grid: `auto-fill` columns, 3:4 covers (or 16:9 when the owner chooses landscape).
 - Player screen: the game fills the viewport; launcher chrome is an overlay opened with Esc / the Start button.

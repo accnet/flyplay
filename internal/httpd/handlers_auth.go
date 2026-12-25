@@ -12,7 +12,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case ses == nil:
 		s.needLogin(w, r)
-	case ses.IsOwner():
+	case ses.HasAccount():
 		s.libraryPage(w, r)
 	default:
 		http.Redirect(w, r, "/guest", http.StatusSeeOther)
@@ -36,7 +36,7 @@ func (s *Server) setupPost(w http.ResponseWriter, r *http.Request) {
 		s.back(w, r, "/setup", "", app.Invalid("the two passwords do not match"))
 		return
 	}
-	token, err := s.app.Setup(r.FormValue("name"), r.FormValue("password"), r.FormValue("setup_code"), s.isLocal(r))
+	token, err := s.app.Setup(r.FormValue("name"), r.FormValue("email"), r.FormValue("password"), r.FormValue("setup_code"), s.isLocal(r))
 	if err != nil {
 		s.back(w, r, "/setup", "", err)
 		return
@@ -54,11 +54,11 @@ func (s *Server) loginPage(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
-	s.render(w, r, "login", map[string]any{"Title": "Sign in"})
+	s.render(w, r, "login", map[string]any{"Title": "Sign in", "Google": s.app.GoogleEnabled(), "Open": s.app.RegistrationOpen(), "NeedsEmail": s.app.OwnerNeedsEmail()})
 }
 
 func (s *Server) loginPost(w http.ResponseWriter, r *http.Request) {
-	token, err := s.app.Login(r.FormValue("password"), s.clientIP(r))
+	token, err := s.app.Login(r.FormValue("email"), r.FormValue("password"), s.clientIP(r))
 	if err != nil {
 		s.back(w, r, "/login", "", err)
 		return
@@ -91,7 +91,7 @@ func (s *Server) joinPost(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) guestHome(w http.ResponseWriter, r *http.Request) {
 	ses := sess(r)
-	if ses.IsOwner() {
+	if ses.HasAccount() {
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}

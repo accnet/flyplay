@@ -6,6 +6,7 @@ import (
 	"mime"
 	"net/http"
 	"net/url"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -16,7 +17,7 @@ import (
 func (s *Server) libraryData(r *http.Request) (map[string]any, error) {
 	ses := sess(r)
 	q := r.URL.Query()
-	lq := app.ListQuery{Search: q.Get("q"), Sort: q.Get("sort"), Favorites: q.Get("fav") == "1", Collection: q.Get("collection")}
+	lq := app.ListQuery{Search: q.Get("q"), Sort: q.Get("sort"), Favorites: q.Get("fav") == "1", Collection: q.Get("collection"), Genre: q.Get("genre")}
 	if lq.Sort == "" {
 		lq.Sort = "recent"
 	}
@@ -28,7 +29,7 @@ func (s *Server) libraryData(r *http.Request) (map[string]any, error) {
 	if view != "list" && view != "grid" {
 		view = s.app.SettingOr("library_view", "grid")
 	}
-	return map[string]any{"Games": games, "Query": lq, "ViewMode": view, "Filtered": lq.Search != "" || lq.Favorites || lq.Collection != "",
+	return map[string]any{"Games": games, "Query": lq, "ViewMode": view, "Filtered": lq.Search != "" || lq.Favorites || lq.Collection != "" || lq.Genre != "",
 		"CoverShape": s.app.SettingOr("cover_shape", "portrait")}, nil
 }
 
@@ -60,6 +61,22 @@ func (s *Server) libraryPage(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	cols, _ := s.app.ListCollections()
+	// Genre shelves: the most common genres in the library, at most eight.
+	count, genres := map[string]int{}, []string{}
+	for _, g := range all {
+		for _, x := range g.Genres {
+			k := strings.ToLower(x)
+			if count[k] == 0 {
+				genres = append(genres, x)
+			}
+			count[k]++
+		}
+	}
+	sort.SliceStable(genres, func(i, j int) bool { return count[strings.ToLower(genres[i])] > count[strings.ToLower(genres[j])] })
+	if len(genres) > 8 {
+		genres = genres[:8]
+	}
+	d["Genres"] = genres
 	d["Title"], d["Active"] = "My Library", "library"
 	d["Continue"], d["Recent"], d["Collections"], d["Total"] = cont, recent, cols, len(all)
 	s.render(w, r, "library", d)
@@ -347,7 +364,9 @@ func (s *Server) historyPage(w http.ResponseWriter, r *http.Request) {
 	ses := sess(r)
 	who := r.URL.Query().Get("who")
 	pid := ses.Profile.ID
-	if who == "all" {
+	if !ses.IsOwner() {
+		who = "me" // members see their own history only
+	} else if who == "all" {
 		pid = ""
 	} else if who != "" && who != "me" {
 		pid = who

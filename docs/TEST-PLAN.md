@@ -10,7 +10,7 @@ only: the product itself has none.
 | Backend services | `go test ./internal/app` | 13 tests | pass |
 | HTTP layer | `go test ./internal/httpd` | 10 tests | pass |
 | SDK | `node --test sdk/test/sdk.test.cjs` | 17 tests | pass |
-| Browser end-to-end | `node e2e/run.cjs` | 18 scenarios | pass |
+| Browser end-to-end | `node e2e/run.cjs` | 19 scenarios (incl. sign-up, member view, account page, owner account management) | pass |
 | Release build | `sh scripts/build.sh` | linux/amd64, linux/arm64, windows/amd64, darwin/arm64 | builds |
 | Container | `docker build`, `docker compose up` | — | image builds (≈ 28 MB), runs as uid 65532 with a read-only root filesystem, reports healthy, keeps data across restart, stops in under a second |
 
@@ -87,3 +87,19 @@ rules.
 - **Load and soak.** No performance test beyond normal use; libraries with thousands of games and multi-gigabyte backups are untested.
 - **Reverse-proxy deployment** was verified by header-level tests (`X-Forwarded-*`), not behind a real proxy with TLS.
 - **Accessibility** was checked by keyboard and by structure (labels, roles, focus), not with a screen reader.
+
+## Accounts (1.1.0)
+
+Automated: registration closed/open and limits, email + password sign-in,
+upgrade of a 1.0 database (owner keeps password and sessions, email attached
+at first sign-in), profile/email/password changes, session listing and
+revocation, account deletion with its data, owner management of members,
+member refused on every owner route and unable to touch other accounts,
+guest refused on account routes, CSRF on account actions, and the Google
+flow against a stand-in provider (state and PKCE, bad audience / issuer /
+expiry / unverified email, rejected code, linking, no merge by email,
+secrets absent from logs).
+
+**Not tested:** sign-in against Google's real endpoints (needs the owner's
+Client ID and a registered redirect URI). Check manually after configuring:
+sign in, link from Account, disconnect, and sign in while registration is closed.

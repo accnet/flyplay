@@ -103,6 +103,7 @@ var funcs = template.FuncMap{
 	"ago":      fmtAgo,
 	"bytes":    fmtBytes,
 	"hue":      hue,
+	"device":   deviceLabel,
 	"initials": initials,
 	"join":     func(v []string) string { return strings.Join(v, ", ") },
 	"date": func(ts int64) string {

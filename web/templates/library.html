@@ -1,62 +1,71 @@
-{{define "page"}}{{template "shell-start" .}}
+{{define "page"}}{{template "shell-start" .}}{{$owner := .Session.IsOwner}}
 {{if not .D.Total}}
 <div class="empty" style="margin-top:2rem">
-  <h2>Your library is empty</h2>
-  <p>Add a game made with ChatGPT, Claude or any other tool: a single HTML file or a ZIP package. It stays on this machine.</p>
+  <h2>{{if $owner}}Your library is empty{{else}}No games yet{{end}}</h2>
+  {{if $owner}}<p>Add a game made with ChatGPT, Claude or any other tool: a single HTML file or a ZIP package. It stays on this machine.</p>
   <p><a class="btn primary big" href="/add">{{template "icon" "plus"}}Add your first game</a></p>
-  <p class="small">Need a game? <a href="/settings/developer">Copy an AI prompt</a> that produces a FlyPlay-ready package.</p>
+  <p class="small muted">Need a game? <a href="/settings/developer">Copy an AI prompt</a> that produces a FlyPlay-ready package.</p>
+  {{else}}<p>The owner of this console has not added a game yet. Check back later.</p>{{end}}
 </div>
 {{else}}
+<form id="filters" class="searchbar" hx-get="/library/grid" hx-target="#grid" hx-trigger="input changed delay:250ms from:#q, search from:#q, change" action="/" method="get">
+  <div class="search">{{template "icon" "search"}}<label class="sr" for="q">Search games</label>
+    <input type="search" id="q" name="q" placeholder="Search by name, tag or genre" value="{{.D.Query.Search}}" autocomplete="off"></div>
+  {{if .D.Query.Favorites}}<input type="hidden" name="fav" value="1">{{end}}
+  {{if .D.Query.Genre}}<input type="hidden" name="genre" value="{{.D.Query.Genre}}">{{end}}
+  {{if .D.Query.Collection}}<input type="hidden" name="collection" value="{{.D.Query.Collection}}">{{end}}
+  <div class="row tools">
+    <label class="sr" for="sort">Sort by</label>
+    <select id="sort" name="sort">
+      <option value="recent" {{if eq .D.Query.Sort "recent"}}selected{{end}}>Recently played</option>
+      <option value="added" {{if eq .D.Query.Sort "added"}}selected{{end}}>Recently added</option>
+      <option value="title" {{if eq .D.Query.Sort "title"}}selected{{end}}>Name</option>
+      <option value="playtime" {{if eq .D.Query.Sort "playtime"}}selected{{end}}>Play time</option>
+    </select>
+    <span class="row" style="gap:2px" role="group" aria-label="View">
+      <label class="btn icon-only" title="Grid view"><input class="sr" type="radio" name="view" value="grid" {{if eq .D.ViewMode "grid"}}checked{{end}}>{{template "icon" "grid"}}</label>
+      <label class="btn icon-only" title="List view"><input class="sr" type="radio" name="view" value="list" {{if eq .D.ViewMode "list"}}checked{{end}}>{{template "icon" "list"}}</label>
+    </span>
+  </div>
+</form>
 {{if and .D.Continue (not .D.Filtered)}}{{$g := index .D.Continue 0}}
 <section class="hero" style="--h: {{hue $g.ID}}" aria-label="Continue playing">
-  <div class="bg">{{if $g.CoverFile}}<img src="/media/cover/{{$g.ID}}?v={{$g.CoverFile}}" alt="">{{end}}</div>
   <div class="body">
     <span class="eyebrow">Continue Playing</span>
     <h2>{{$g.Title}}</h2>
     <p class="muted" style="margin:0">Last checkpoint {{ago $g.LastSave}} · {{dur $g.PlaySeconds}} played</p>
-    <div class="row" style="margin-top:.5rem">
+    <p class="row" style="gap:.35rem;margin:.2rem 0 0">{{range $g.Genres}}<span class="tag">{{.}}</span>{{end}}{{if $g.Features.gamepad}}<span class="tag">Controller</span>{{end}}<span class="tag">{{levelName $g.Integration}}</span></p>
+    <div class="row" style="margin-top:.75rem">
       <a class="btn primary big" href="/play/{{$g.ID}}?mode=continue">{{template "icon" "play"}}Continue</a>
       <a class="btn big" href="/games/{{$g.ID}}">Details</a>
     </div>
   </div>
-  <div class="more">{{range $i, $c := .D.Continue}}{{if $i}}<a href="/play/{{$c.ID}}?mode=continue" title="Continue {{$c.Title}}">{{template "cover" (dict "G" $c)}}</a>{{end}}{{end}}</div>
+  <div class="art">{{if $g.CoverFile}}<img src="/media/cover/{{$g.ID}}?v={{$g.CoverFile}}" alt="">{{else}}<i></i><b></b>{{end}}</div>
 </section>
 {{end}}
+<nav class="pills" aria-label="Shelves">
+  <a href="/" {{if not (or .D.Query.Favorites .D.Query.Genre .D.Query.Collection)}}aria-current="true"{{end}}>All games</a>
+  <a href="/?fav=1" {{if .D.Query.Favorites}}aria-current="true"{{end}}>Favorites</a>
+  {{range .D.Genres}}<a href="/?genre={{.}}" {{if eq $.D.Query.Genre .}}aria-current="true"{{end}}>{{.}}</a>{{end}}
+  {{range .D.Collections}}<a href="/?collection={{.ID}}" {{if eq $.D.Query.Collection .ID}}aria-current="true"{{end}}>{{.Name}}</a>{{end}}
+</nav>
 {{if and .D.Recent (not .D.Filtered)}}
-<section class="section"><h2>Recently Played</h2>
-  <div class="rail{{if eq .D.CoverShape "landscape"}} land{{end}}">{{range .D.Recent}}{{template "card" (dict "G" . "Land" (eq $.D.CoverShape "landscape"))}}{{end}}</div>
+<section class="section"><div class="section-head"><h2>Jump back in</h2><a href="/history">Play History</a></div>
+  <div class="rail land">{{range .D.Recent}}{{template "card" (dict "G" . "Land" true "Owner" $owner)}}{{end}}</div>
 </section>
 {{end}}
 <section class="section">
-  <form id="filters" class="page-head" style="margin-top:0" hx-get="/library/grid" hx-target="#grid" hx-trigger="input changed delay:250ms from:#q, search from:#q, change" action="/" method="get">
-    <h2>All Games</h2>
-    <div class="row">
-      {{if .D.Collections}}<label class="sr" for="collection">Collection</label>
-      <select id="collection" name="collection"><option value="">All collections</option>{{range .D.Collections}}<option value="{{.ID}}" {{if eq $.D.Query.Collection .ID}}selected{{end}}>{{.Name}} ({{.Count}})</option>{{end}}</select>{{end}}
-      <label class="check"><input type="checkbox" name="fav" value="1" {{if .D.Query.Favorites}}checked{{end}}>Favorites</label>
-      <label class="sr" for="sort">Sort by</label>
-      <select id="sort" name="sort">
-        <option value="recent" {{if eq .D.Query.Sort "recent"}}selected{{end}}>Recently played</option>
-        <option value="added" {{if eq .D.Query.Sort "added"}}selected{{end}}>Recently added</option>
-        <option value="title" {{if eq .D.Query.Sort "title"}}selected{{end}}>Name</option>
-        <option value="playtime" {{if eq .D.Query.Sort "playtime"}}selected{{end}}>Play time</option>
-      </select>
-      <span class="row" style="gap:2px" role="group" aria-label="View">
-        <label class="btn icon-only" title="Grid view"><input class="sr" type="radio" name="view" value="grid" {{if eq .D.ViewMode "grid"}}checked{{end}}>{{template "icon" "grid"}}</label>
-        <label class="btn icon-only" title="List view"><input class="sr" type="radio" name="view" value="list" {{if eq .D.ViewMode "list"}}checked{{end}}>{{template "icon" "list"}}</label>
-      </span>
-    </div>
-  </form>
+  <div class="section-head"><h2>{{if .D.Query.Favorites}}Favorites{{else if .D.Query.Genre}}{{.D.Query.Genre}}{{else}}All Games{{end}}</h2></div>
   <div id="grid">{{template "grid" .}}</div>
 </section>
-<section class="section">
+{{if $owner}}<section class="section">
   <details class="fold"><summary>Collections</summary><div>
     <p class="muted small">Collections are optional shelves for organising your library. Add games to a collection from the game's page.</p>
     {{range .D.Collections}}<form method="post" action="/collections/{{.ID}}/delete" class="row" style="margin-bottom:.4rem">{{template "csrf" $}}<span class="grow">{{.Name}} <span class="muted small">· {{.Count}} games</span></span><button class="btn ghost danger" type="submit">Delete</button></form>{{end}}
     <form method="post" action="/collections" class="row">{{template "csrf" .}}<input type="hidden" name="return" value="/">
       <label class="sr" for="colname">New collection name</label><input type="text" id="colname" name="name" placeholder="New collection name" maxlength="40" required style="max-width:18rem"><button class="btn" type="submit">Create</button></form>
   </div></details>
-</section>
+</section>{{end}}
 {{end}}
 {{template "shell-end" .}}{{end}}
 
@@ -69,5 +78,5 @@
   <a class="btn" href="/play/{{.ID}}">{{template "icon" "play"}}<span class="hide-sm">Play</span></a></div>
 </div>{{end}}</div>
 {{else}}
-<div class="games{{if $land}} land{{end}}">{{range .D.Games}}{{template "card" (dict "G" . "Land" $land)}}{{end}}</div>
+<div class="games{{if $land}} land{{end}}">{{range .D.Games}}{{template "card" (dict "G" . "Land" $land "Owner" $.Session.IsOwner)}}{{end}}</div>
 {{end}}{{end}}

@@ -13,7 +13,7 @@ import (
 )
 
 var settingsSections = []struct{ ID, Name string }{
-	{"general", "General"}, {"appearance", "Appearance"}, {"profiles", "Player Profiles"}, {"controllers", "Controllers"},
+	{"general", "General"}, {"appearance", "Appearance"}, {"profiles", "Player Profiles"}, {"accounts", "Accounts"}, {"controllers", "Controllers"},
 	{"storage", "Game Storage"}, {"network", "Network & Security"}, {"developer", "Developer & SDK"},
 	{"backup", "Backup & Restore"}, {"about", "About"},
 }
@@ -39,6 +39,9 @@ func (s *Server) settingsPage(w http.ResponseWriter, r *http.Request) {
 		d["Accents"] = []string{"#4cc2ff", "#7c8cff", "#b48cff", "#ff7eb6", "#ff8a4c", "#ffd24c", "#5bd68a", "#e6e9ef"}
 	case "profiles":
 		d["Profiles"], _ = s.app.ListProfiles()
+	case "accounts":
+		d["Users"], _ = s.app.ListUsers()
+		d["Open"], d["Google"] = s.app.RegistrationOpen(), s.app.GoogleEnabled()
 	case "controllers":
 		d["Games"], _ = s.app.ListGames("", app.ListQuery{Sort: "title"})
 	case "storage":
@@ -87,14 +90,6 @@ func (s *Server) settingsAppearance(w http.ResponseWriter, r *http.Request) {
 		err = s.app.SetSetting("cover_shape", shape)
 	}
 	s.back(w, r, "/settings/appearance", "Appearance saved.", err)
-}
-
-func (s *Server) settingsPassword(w http.ResponseWriter, r *http.Request) {
-	if r.FormValue("new") != r.FormValue("new2") {
-		s.back(w, r, "/settings/network", "", app.Invalid("the two new passwords do not match"))
-		return
-	}
-	s.back(w, r, "/settings/network", "Password changed. Other devices were signed out.", s.app.ChangePassword(sess(r), r.FormValue("current"), r.FormValue("new")))
 }
 
 func (s *Server) profileCreate(w http.ResponseWriter, r *http.Request) {

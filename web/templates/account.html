@@ -1,0 +1,63 @@
+{{define "page"}}{{template "shell-start" .}}{{$u := .Session.User}}
+<div class="narrow">
+<div class="page-head"><h1>Account</h1></div>
+<section class="panel idcard">
+  <span class="avatar big" style="--h: {{hue $u.ID}}" aria-hidden="true">{{initials $u.Name}}</span>
+  <div class="grow">
+    <div class="who">{{$u.Name}}</div>
+    <div class="muted">{{$u.Email}}</div>
+    <div class="small muted">{{if eq $u.Role "owner"}}Owner{{else}}Member{{end}} · since {{date $u.CreatedAt}}</div>
+  </div>
+  <form method="post" action="/logout">{{template "csrf" .}}<button class="btn" type="submit">Sign out</button></form>
+</section>
+
+<form method="post" action="/account/profile" class="panel">{{template "csrf" .}}
+  <h2>Profile</h2><p>Your display name is shown in play history and to the owner.</p>
+  <div class="form-grid">
+    <div class="field"><label for="name">Display name</label><input type="text" id="name" name="name" value="{{$u.Name}}" required maxlength="40" autocomplete="nickname"></div>
+    <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" value="{{$u.Email}}" required autocomplete="username"></div>
+    {{if $u.HasPassword}}<div class="field"><label for="pcurrent">Current password</label><input type="password" id="pcurrent" name="current" autocomplete="current-password"><div class="hint">Only needed when you change the email.</div></div>{{end}}
+  </div>
+  <button class="btn primary" type="submit">Save changes</button>
+</form>
+
+<section class="panel">
+  <h2>Sign-in methods</h2><p>How you get into this account.</p>
+  <div class="method"><span class="badge" aria-hidden="true">@</span>
+    <div class="grow"><strong>Email and password</strong><div class="small muted">{{if $u.HasPassword}}{{$u.Email}}{{else}}No password yet. You sign in with Google only.{{end}}</div></div></div>
+  <form method="post" action="/account/password" class="sub">{{template "csrf" .}}
+    <div class="form-grid">
+      {{if $u.HasPassword}}<div class="field"><label for="current">Current password</label><input type="password" id="current" name="current" required autocomplete="current-password"></div>{{end}}
+      <div class="field"><label for="new">New password</label><input type="password" id="new" name="new" required minlength="{{.D.MinPassword}}" autocomplete="new-password"></div>
+      <div class="field"><label for="new2">Repeat new password</label><input type="password" id="new2" name="new2" required minlength="{{.D.MinPassword}}" autocomplete="new-password"></div>
+    </div>
+    <button class="btn" type="submit">{{if $u.HasPassword}}Change password{{else}}Set password{{end}}</button>
+    <span class="small muted">At least {{.D.MinPassword}} characters. Other devices are signed out.</span>
+  </form>
+  {{if or .D.Google $u.HasGoogle}}
+  <div class="method"><span class="badge" aria-hidden="true">G</span>
+    <div class="grow"><strong>Google</strong><div class="small muted">{{if $u.HasGoogle}}Connected as {{$u.GoogleEmail}}{{else}}Not connected{{end}}</div></div>
+    {{if $u.HasGoogle}}<form method="post" action="/account/google/unlink">{{template "csrf" .}}<button class="btn" type="submit" {{if not $u.HasPassword}}disabled title="Set a password first"{{end}}>Disconnect</button></form>
+    {{else}}<a class="btn" href="/auth/google?link=1">Connect Google</a>{{end}}</div>
+  {{end}}
+</section>
+
+<section class="panel">
+  <div class="row" style="margin-bottom:.75rem"><h2 class="grow">Signed-in devices</h2>
+    {{if gt (len .D.Sessions) 1}}<form method="post" action="/account/sessions/revoke-others">{{template "csrf" .}}<button class="btn" type="submit">Sign out everywhere else</button></form>{{end}}</div>
+  <div class="table-wrap"><table><thead><tr><th>Device</th><th>Signed in with</th><th>Last active</th><th></th></tr></thead><tbody>
+  {{range .D.Sessions}}<tr><td><strong>{{device .UserAgent}}</strong></td><td class="muted">{{if eq .Method "google"}}Google{{else}}Password{{end}}</td><td class="muted">{{if .Current}}Now{{else}}{{ago .LastSeen}}{{end}}</td>
+    <td class="actions">{{if .Current}}<span class="tag">This device</span>{{else}}<form method="post" action="/account/sessions/{{.ID}}/revoke">{{template "csrf" $}}<button class="btn ghost" type="submit">Sign out</button></form>{{end}}</td></tr>{{end}}
+  </tbody></table></div>
+</section>
+
+<section class="panel danger-zone">
+  <h2>Delete account</h2>
+  {{if eq $u.Role "owner"}}<p>The owner account cannot be deleted: this console would have nobody to manage it. To start over, remove the data directory on the server.</p>
+  {{else}}<p>Removes your profile, saves, scores and play history from this console. Games stay in the library. This cannot be undone.</p>
+  <form method="post" action="/account/delete" class="row">{{template "csrf" .}}
+    <label class="sr" for="confirm">Type your email to confirm</label><input type="email" id="confirm" name="confirm" placeholder="Type your email to confirm" autocomplete="off" required style="max-width:20rem">
+    <button class="btn danger" type="submit">Delete account</button></form>{{end}}
+</section>
+</div>
+{{template "shell-end" .}}{{end}}

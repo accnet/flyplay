@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1.0 — 2026-12-25
+
+### Changed
+- **Renamed from FlyArcade to FlyPlay**: binary `flyplay`, variables `FLYPLAY_*`, database `flyplay.db`, cookies `fp_*`, SDK file `sdk/flyplay.js` and global `FlyPlay`. No aliases for the old names.
+- New look: dark only, top navigation instead of the sidebar (bottom bar on phones), featured hero, genre/collection shelves, Settings as horizontal tabs, two-panel sign-in pages, no thick accent borders.
+- Minimum password length is 10 characters. Sign-in asks for email and password.
+
+### Added
+- Accounts: owner plus member accounts with email + password; sign-up page (closed until the owner opens it in Settings → Accounts); Account page (name, email, password, signed-in devices, delete account); owner can set a member's password or remove a member.
+- Optional Google sign-in (`FLYPLAY_GOOGLE_CLIENT_ID` / `_SECRET`), with explicit linking from the Account page.
+- Library filter by genre.
+
+### Upgrade notes
+- A 1.0 database is migrated in place (a copy is kept in `backups/`). At the first sign-in, type the email you want together with the existing owner password.
+- `POST /settings/password` is gone; use the Account page.
+
+### Known limitations
+- Google sign-in is tested against a stand-in provider only. No email is sent: no address verification, no self-service password reset.
+
 ## 1.0.0 — 2026-12-25
 
 First release.

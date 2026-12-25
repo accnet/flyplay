@@ -24,6 +24,13 @@ type Config struct {
 	MaxLibraryMB  int64
 	MaxFiles      int
 	MaxSaveKB     int64
+
+	// Google sign-in is off unless both values are set. It is the only feature
+	// that makes FlyPlay contact another server.
+	GoogleClientID     string
+	GoogleClientSecret string
+	GoogleAuthURL      string
+	GoogleTokenURL     string
 }
 
 // LoadEnvFile loads KEY=VALUE lines into the process environment without
@@ -79,6 +86,14 @@ func ConfigFromEnv() (Config, error) {
 		PublicURL:     strings.TrimRight(envStr("FLYPLAY_PUBLIC_URL", ""), "/"),
 		GamePublicURL: strings.TrimRight(envStr("FLYPLAY_GAME_PUBLIC_URL", ""), "/"),
 		TrustProxy:    envStr("FLYPLAY_TRUST_PROXY", "false") == "true",
+
+		GoogleClientID:     envStr("FLYPLAY_GOOGLE_CLIENT_ID", ""),
+		GoogleClientSecret: envStr("FLYPLAY_GOOGLE_CLIENT_SECRET", ""),
+		GoogleAuthURL:      "https://accounts.google.com/o/oauth2/v2/auth",
+		GoogleTokenURL:     "https://oauth2.googleapis.com/token",
+	}
+	if (c.GoogleClientID == "") != (c.GoogleClientSecret == "") {
+		return c, fmt.Errorf("set both FLYPLAY_GOOGLE_CLIENT_ID and FLYPLAY_GOOGLE_CLIENT_SECRET, or neither")
 	}
 	var err error
 	var n int64

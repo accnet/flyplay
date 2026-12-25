@@ -99,3 +99,13 @@ Trong iframe sandbox khác origin, Gamepad API cần permission policy và hành
 ## 5. Việc còn lại sau V1
 
 Xem `docs/ROADMAP.md` và mục "What is not covered" trong `docs/TEST-PLAN.md`.
+
+## Bổ sung 1.1.0 (FlyPlay)
+
+Theo yêu cầu của chủ dự án: đổi tên thành FlyPlay, áp dụng giao diện từ bản
+phác thảo (tối, kiểu game store, top nav, Settings dạng tab ngang) và thêm
+quản lý tài khoản (email + mật khẩu, Google tùy chọn). Ba điểm chưa được chủ
+dự án trả lời nên chọn phương án thận trọng, ghi tại
+[ADR 0012](docs/decisions/0012-accounts-and-google-sign-in.md): đăng ký mặc
+định tắt; Google chỉ bật khi có Client ID riêng; không gửi email. Trạng thái:
+xong, đã kiểm thử tự động; đăng nhập Google thật chưa thử.

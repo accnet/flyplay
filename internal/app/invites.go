@@ -218,6 +218,6 @@ func (a *App) Redeem(code, name, ip string) (token string, gameID string, err er
 		return "", "", err
 	}
 	ttl := min(time.Until(time.Unix(expires, 0)), guestSessionTTL)
-	token, err = a.newSession("guest", pid, invID, ttl)
+	token, err = a.newSession("guest", pid, invID, "", "invite", ttl)
 	return token, gameID, err
 }

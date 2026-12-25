@@ -226,6 +226,7 @@ func (s *Server) back(w http.ResponseWriter, r *http.Request, to, flash string, 
 func (s *Server) setSessionCookie(w http.ResponseWriter, r *http.Request, token string, ttl time.Duration) {
 	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: token, Path: "/", MaxAge: int(ttl.Seconds()), HttpOnly: true,
 		SameSite: http.SameSiteLaxMode, Secure: s.scheme(r) == "https" || strings.HasPrefix(s.cfg.PublicURL, "https://")})
+	s.app.TagSession(token, r.UserAgent())
 }
 
 func (s *Server) clearSessionCookie(w http.ResponseWriter) {
@@ -334,6 +335,22 @@ func (s *Server) owner(h http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
+// account admits the owner and members: people who signed in with an
+// account. Invitation guests are refused like on owner routes.
+func (s *Server) account(h http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ses := sess(r)
+		switch {
+		case ses == nil:
+			s.needLogin(w, r)
+		case !ses.HasAccount():
+			s.fail(w, r, app.ErrForbidden)
+		default:
+			h(w, r)
+		}
+	}
+}
+
 func (s *Server) player(h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if sess(r) == nil {
@@ -374,14 +391,25 @@ func (s *Server) AppHandler() http.Handler {
 	m.HandleFunc("POST /join", s.joinPost)
 
 	m.HandleFunc("GET /{$}", s.home)
-	m.HandleFunc("GET /library/grid", s.owner(s.libraryGrid))
+	m.HandleFunc("GET /signup", s.signupPage)
+	m.HandleFunc("POST /signup", s.signupPost)
+	m.HandleFunc("GET /auth/google", s.googleStart)
+	m.HandleFunc("GET /auth/google/callback", s.googleCallback)
+	m.HandleFunc("GET /account", s.account(s.accountPage))
+	m.HandleFunc("POST /account/profile", s.account(s.accountProfile))
+	m.HandleFunc("POST /account/password", s.account(s.accountPassword))
+	m.HandleFunc("POST /account/google/unlink", s.account(s.accountGoogleUnlink))
+	m.HandleFunc("POST /account/sessions/revoke-others", s.account(s.accountSessionsRevokeOthers))
+	m.HandleFunc("POST /account/sessions/{id}/revoke", s.account(s.accountSessionRevoke))
+	m.HandleFunc("POST /account/delete", s.account(s.accountDelete))
+	m.HandleFunc("GET /library/grid", s.account(s.libraryGrid))
 	m.HandleFunc("GET /add", s.owner(s.addPage))
 	m.HandleFunc("POST /api/import/stage", s.owner(s.importStage))
 	m.HandleFunc("GET /import/{stage}", s.owner(s.importPreview))
 	m.HandleFunc("POST /import/{stage}", s.owner(s.importCommit))
 	m.HandleFunc("POST /import/{stage}/discard", s.owner(s.importDiscard))
 
-	m.HandleFunc("GET /games/{id}", s.owner(s.gamePage))
+	m.HandleFunc("GET /games/{id}", s.account(s.gamePage))
 	m.HandleFunc("POST /games/{id}/meta", s.owner(s.gameMeta))
 	m.HandleFunc("POST /games/{id}/cover", s.owner(s.gameCover))
 	m.HandleFunc("POST /games/{id}/favorite", s.owner(s.gameFavorite))
@@ -390,11 +418,11 @@ func (s *Server) AppHandler() http.Handler {
 	m.HandleFunc("GET /games/{id}/export", s.owner(s.gameExport))
 	m.HandleFunc("POST /games/{id}/versions/{vid}/{action}", s.owner(s.gameVersionAction))
 	m.HandleFunc("POST /games/{id}/collections", s.owner(s.gameCollections))
-	m.HandleFunc("POST /games/{id}/saves/{action}", s.owner(s.gameSaveAction))
+	m.HandleFunc("POST /games/{id}/saves/{action}", s.account(s.gameSaveAction))
 	m.HandleFunc("POST /collections", s.owner(s.collectionCreate))
 	m.HandleFunc("POST /collections/{id}/delete", s.owner(s.collectionDelete))
 
-	m.HandleFunc("GET /history", s.owner(s.historyPage))
+	m.HandleFunc("GET /history", s.account(s.historyPage))
 	m.HandleFunc("GET /invitations", s.owner(s.invitationsPage))
 	m.HandleFunc("POST /invitations", s.owner(s.invitationCreate))
 	m.HandleFunc("POST /invitations/{id}/{action}", s.owner(s.invitationAction))
@@ -405,7 +433,8 @@ func (s *Server) AppHandler() http.Handler {
 	m.HandleFunc("GET /settings/{section}", s.owner(s.settingsPage))
 	m.HandleFunc("POST /settings/general", s.owner(s.settingsGeneral))
 	m.HandleFunc("POST /settings/appearance", s.owner(s.settingsAppearance))
-	m.HandleFunc("POST /settings/password", s.owner(s.settingsPassword))
+	m.HandleFunc("POST /settings/accounts/registration", s.owner(s.settingsRegistration))
+	m.HandleFunc("POST /settings/accounts/{id}/{action}", s.owner(s.settingsUserAction))
 	m.HandleFunc("POST /settings/profiles", s.owner(s.profileCreate))
 	m.HandleFunc("POST /settings/profiles/{id}/{action}", s.owner(s.profileAction))
 	m.HandleFunc("POST /settings/storage/{action}", s.owner(s.storageAction))

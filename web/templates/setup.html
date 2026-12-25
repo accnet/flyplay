@@ -1,16 +1,13 @@
-{{define "page"}}{{template "head" .}}
-<body style="--accent: {{.Accent}}">
-<main class="auth"><div class="box">
-  <div class="brand">{{template "icon" "logo"}}<span>FlyPlay</span></div>
+{{define "page"}}{{template "auth-start" .}}
   <h1>Set up your console</h1>
   <p class="muted">Your games, your server, your progress. Create the owner account to begin. Everything stays on this machine.</p>
   {{if .Flash}}<div class="notice err" role="alert">{{.Flash}}</div>{{end}}
-  <form method="post" action="/setup" class="panel">
+  <form method="post" action="/setup">
     <div class="field"><label for="name">Player name</label><input type="text" id="name" name="name" required maxlength="40" autocomplete="nickname" autofocus></div>
-    <div class="field"><label for="password">Password</label><input type="password" id="password" name="password" required minlength="8" autocomplete="new-password"><div class="hint">At least 8 characters.</div></div>
-    <div class="field"><label for="password2">Repeat password</label><input type="password" id="password2" name="password2" required minlength="8" autocomplete="new-password"></div>
+    <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" required autocomplete="username"><div class="hint">Your sign-in name. FlyPlay sends no email.</div></div>
+    <div class="field"><label for="password">Password</label><input type="password" id="password" name="password" required minlength="10" autocomplete="new-password"><div class="hint">At least 10 characters.</div></div>
+    <div class="field"><label for="password2">Repeat password</label><input type="password" id="password2" name="password2" required minlength="10" autocomplete="new-password"></div>
     {{if not .D.Local}}<div class="field"><label for="setup_code">Setup code</label><input type="text" id="setup_code" name="setup_code" required autocomplete="off" spellcheck="false"><div class="hint">You are setting up from another device. The code is printed in the FlyPlay server console (or <code>docker logs</code>).</div></div>{{end}}
     <button class="btn primary big" type="submit">Create owner account</button>
   </form>
-</div></main>
-</body></html>{{end}}
+{{template "auth-end" .}}{{end}}

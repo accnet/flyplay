@@ -15,6 +15,7 @@ Index of architecture decision records. Full text in `docs/decisions/`.
 | [0009](docs/decisions/0009-play-tokens-in-memory.md) | Play tokens in memory | No |
 | [0010](docs/decisions/0010-demo-game-and-language.md) | Original demo game; English UI | **Yes** — IRON SECTOR '84 source not available |
 | [0011](docs/decisions/0011-mcp-deferred.md) | MCP designed, not built | No (as specified) |
+| [0012](docs/decisions/0012-accounts-and-google-sign-in.md) | Accounts with email + optional Google sign-in, registration closed by default, no email sending, top navigation, rename to FlyPlay | Yes — adds member accounts and an optional outbound connection, at the owner's request |
 
 ## Smaller choices worth knowing
 

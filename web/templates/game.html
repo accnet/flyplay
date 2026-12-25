@@ -1,7 +1,8 @@
 {{define "favorite"}}<button class="btn" type="button" id="fav-btn" hx-post="/games/{{.D.Game.ID}}/favorite" hx-target="#fav-btn" hx-swap="outerHTML" aria-pressed="{{if .D.Game.Favorite}}true{{else}}false{{end}}">{{template "icon" "star"}}{{if .D.Game.Favorite}}Favorited{{else}}Favorite{{end}}</button>{{end}}
 
 {{define "page"}}{{template "shell-start" .}}{{$g := .D.Game}}{{$st := .D.Stats}}
-<div class="detail" style="margin-top:1rem">
+<p class="crumb"><a href="/">← My Library</a></p>
+<div class="detail">
   {{template "cover" (dict "G" $g)}}
   <div>
     <h1>{{$g.Title}}</h1>
@@ -17,8 +18,8 @@
       {{if $g.LastSave}}<a class="btn primary big" href="/play/{{$g.ID}}?mode=continue" autofocus>{{template "icon" "play"}}Continue Playing</a>
       <a class="btn big" href="/play/{{$g.ID}}">New Game</a>
       {{else}}<a class="btn primary big" href="/play/{{$g.ID}}" autofocus>{{template "icon" "play"}}Play Game</a>{{end}}
-      <a class="btn" href="/invitations?game={{$g.ID}}">{{template "icon" "invite"}}Invite to Play</a>
-      {{template "favorite" .}}
+      {{if .Session.IsOwner}}<a class="btn" href="/invitations?game={{$g.ID}}">{{template "icon" "invite"}}Invite to Play</a>
+      {{template "favorite" .}}{{end}}
     </div>
   </div>
 </div>
@@ -55,7 +56,7 @@
     <span class="small muted" style="margin-left:auto">{{if .UnlockedAt}}{{ago .UnlockedAt}}{{else}}Locked{{end}}</span></div>{{end}}</div>
 </section>{{end}}
 
-<section class="section"><h2>Manage</h2>
+{{if .Session.IsOwner}}<section class="section"><h2>Manage</h2>
   <details class="fold"><summary>Edit details</summary><div>
     <form method="post" action="/games/{{$g.ID}}/meta">{{template "csrf" .}}
       <div class="field"><label for="title">Title</label><input type="text" id="title" name="title" value="{{$g.Title}}" required maxlength="100"></div>
@@ -111,5 +112,5 @@
       <label class="sr" for="confirm">Type REMOVE to confirm</label><input type="text" id="confirm" name="confirm" placeholder="Type REMOVE to confirm" autocomplete="off" required style="max-width:16rem">
       <button class="btn danger" type="submit">Remove game</button></form>
   </div></details>
-</section>
+</section>{{end}}
 {{template "shell-end" .}}{{end}}

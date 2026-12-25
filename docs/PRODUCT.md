@@ -46,7 +46,8 @@ only — see [ROADMAP.md](ROADMAP.md)).
 
 | Role | Can |
 |---|---|
-| Owner | Everything. Exactly one owner password; several local player profiles share it, each with separate progress. |
+| Owner | Everything. One owner account (email + password, optionally Google); several local player profiles can share the owner's session, each with separate progress. |
+| Member | An account created through sign-up (closed unless the owner opens it). Sees the library, plays every game with their own progress, manages their own account. Cannot change the library, invite or open Settings. |
 | Guest | Open the one invited game, with their own progress, until the invitation expires or is revoked. Nothing else. |
 
 ## Success criteria for V1

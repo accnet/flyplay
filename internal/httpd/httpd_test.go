@@ -93,7 +93,7 @@ func (e *env) do(h http.Handler, q req) *httptest.ResponseRecorder {
 
 func (e *env) owner() *app.Session {
 	e.t.Helper()
-	tok, err := e.a.Setup("Owner", "password-123", "", true)
+	tok, err := e.a.Setup("Owner", "owner@example.com", "password-123", "", true)
 	if err != nil {
 		e.t.Fatal(err)
 	}
@@ -152,7 +152,7 @@ func TestFirstRunSetupGate(t *testing.T) {
 	if w := e.do(e.app, req{path: "/"}); w.Code != 303 || w.Header().Get("Location") != "/setup" {
 		t.Fatalf("first run redirect: %d %s", w.Code, w.Header().Get("Location"))
 	}
-	form := url.Values{"name": {"Mallory"}, "password": {"password-123"}, "password2": {"password-123"}}
+	form := url.Values{"name": {"Mallory"}, "email": {"mallory@example.com"}, "password": {"password-123"}, "password2": {"password-123"}}
 	notLocal := []req{
 		{remote: "192.168.1.50:4000", host: "192.168.1.10:8484"},                                            // another device on the LAN
 		{hdr: map[string]string{"X-Forwarded-For": "203.0.113.9"}},                                          // through a reverse proxy
@@ -202,7 +202,7 @@ func TestSecureCookieBehindHTTPS(t *testing.T) {
 	e := newEnv(t)
 	e.owner()
 	e.s.cfg.TrustProxy = true
-	w := e.do(e.app, req{method: "POST", path: "/login", form: url.Values{"password": {"password-123"}}, hdr: map[string]string{"X-Forwarded-Proto": "https", "X-Forwarded-For": "203.0.113.9"}})
+	w := e.do(e.app, req{method: "POST", path: "/login", form: url.Values{"email": {"owner@example.com"}, "password": {"password-123"}}, hdr: map[string]string{"X-Forwarded-Proto": "https", "X-Forwarded-For": "203.0.113.9"}})
 	cs := w.Result().Cookies()
 	if len(cs) == 0 || !cs[0].Secure {
 		t.Fatalf("cookie not marked Secure behind HTTPS: %+v", cs)
@@ -289,7 +289,7 @@ func TestAnonymousSeesNothing(t *testing.T) {
 			t.Errorf("anonymous GET %s: %d", p, w.Code)
 		}
 	}
-	posts := []string{"/games/" + gid + "/delete", "/invitations", "/settings/backup/create", "/api/play/start", "/api/import/stage", "/settings/password"}
+	posts := []string{"/games/" + gid + "/delete", "/invitations", "/settings/backup/create", "/api/play/start", "/api/import/stage", "/account/password", "/account/delete", "/settings/accounts/registration"}
 	for _, p := range posts {
 		if w := e.do(e.app, req{method: "POST", path: p, json: `{"gameId":"` + gid + `"}`}); w.Code != 401 {
 			t.Errorf("anonymous POST %s: %d", p, w.Code)
@@ -348,7 +348,7 @@ func TestGuestCannotReachOwnerSurface(t *testing.T) {
 	}
 	ownerPosts := []string{"/games/" + shared + "/delete", "/games/" + shared + "/meta", "/games/" + shared + "/network", "/games/" + shared + "/favorite",
 		"/games/" + private + "/delete", "/invitations", "/invitations/" + inv.ID + "/revoke", "/invitations/" + inv.ID + "/delete",
-		"/settings/general", "/settings/password", "/settings/profiles", "/settings/profiles/" + o.Profile.ID + "/delete",
+		"/settings/general", "/account/password", "/account/delete", "/account/profile", "/settings/accounts/registration", "/settings/profiles", "/settings/profiles/" + o.Profile.ID + "/delete",
 		"/settings/profiles/" + o.Profile.ID + "/switch", "/settings/storage/orphans", "/settings/backup/create", "/settings/backup/x.zip/restore",
 		"/api/import/stage", "/api/backup/upload", "/api/dev/validate", "/collections", "/import/x", "/games/" + shared + "/saves/delete"}
 	for _, p := range ownerPosts {
@@ -359,7 +359,7 @@ func TestGuestCannotReachOwnerSurface(t *testing.T) {
 	if e.a.GameCount() != 2 {
 		t.Fatal("a guest request changed the library")
 	}
-	if _, err := e.a.Login("password-123", "1.1.1.1"); err != nil {
+	if _, err := e.a.Login("owner@example.com", "password-123", "1.1.1.1"); err != nil {
 		t.Fatal("a guest request changed the owner password")
 	}
 

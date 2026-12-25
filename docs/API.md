@@ -18,8 +18,11 @@ between the launcher's pages and its server, not a stable public API.
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/healthz` | `{"status":"ok","version":"…"}`. Also on the game port. |
-| GET/POST | `/setup` | First-run owner creation (`name`, `password`, `password2`, `setup_code` when not local). Only before setup. |
-| GET/POST | `/login` | Owner sign-in (`password`). |
+| GET/POST | `/setup` | First-run owner creation (`name`, `email`, `password`, `password2`, `setup_code` when not local). Only before setup. |
+| GET/POST | `/login` | Sign-in (`email`, `password`). |
+| GET/POST | `/signup` | Create a member account (`name`, `email`, `password`, `password2`). Refused while registration is closed. |
+| GET | `/auth/google[?link=1]` | Start Google sign-in (404 unless configured). `link=1` connects Google to the signed-in account. |
+| GET | `/auth/google/callback` | OAuth redirect target (`state`, `code`). |
 | POST | `/logout` | End the session. |
 | GET/POST | `/join` | Redeem an invitation (`code`, `name`). |
 | GET | `/static/…` | Launcher assets. |
@@ -56,13 +59,26 @@ Game and profile always come from the play session.
 
 Error `code`: `invalid`, `forbidden`, `session_ended`, `too_large`, `error`.
 
+## Account (owner or member)
+
+`/`, `/library/grid`, `GET /games/{id}`, `POST /games/{id}/saves/…` and `/history` are also open to members (read-only library, own progress).
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/account` | Account page: profile, sign-in methods, signed-in devices. |
+| POST | `/account/profile` | `name`, `email`, `current` (needed to change the email). |
+| POST | `/account/password` | `current`, `new`, `new2`. Signs out other devices. |
+| POST | `/account/google/unlink` | Disconnect Google (`current`; needs a password on the account). |
+| POST | `/account/sessions/{id}/revoke`, `/account/sessions/revoke-others` | Sign out one or all other devices. |
+| POST | `/account/delete` | Members only; `confirm` = the account email. |
+
 ## Owner
 
 ### Library and games
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/` | My Library. |
-| GET | `/library/grid?q=&sort=&view=&fav=&collection=` | Library fragment (HTMX). |
+| GET | `/library/grid?q=&sort=&view=&fav=&collection=&genre=` | Library fragment (HTMX). |
 | GET | `/games/{id}` | Game details. |
 | POST | `/games/{id}/meta` | Edit title, description, author, genres, tags. |
 | POST | `/games/{id}/cover` | Upload (multipart `cover`) or reset the cover. |
@@ -95,8 +111,10 @@ Error `code`: `invalid`, `forbidden`, `session_ended`, `too_large`, `error`.
 ### Settings
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/settings/{general\|appearance\|profiles\|controllers\|storage\|network\|developer\|backup\|about}` | Section page. |
-| POST | `/settings/general`, `/settings/appearance`, `/settings/password` | Save. |
+| GET | `/settings/{general\|appearance\|profiles\|accounts\|controllers\|storage\|network\|developer\|backup\|about}` | Section page. |
+| POST | `/settings/general`, `/settings/appearance` | Save. |
+| POST | `/settings/accounts/registration` | Open or close sign-up (`registration=open\|closed`). |
+| POST | `/settings/accounts/{id}/{password\|delete}` | Set a member's password (`new`) or remove the member and their progress. |
 | POST | `/settings/profiles`, `/settings/profiles/{id}/{rename\|switch\|delete}` | Player profiles. |
 | POST | `/settings/storage/{clean-staging\|remove-orphans}` | Delete abandoned uploads / files that no game refers to (`confirm=1`). |
 | POST | `/settings/backup/create` | Create a backup archive. |

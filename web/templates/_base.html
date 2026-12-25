@@ -17,34 +17,23 @@
 
 {{define "shell-start"}}{{template "head" .}}
 <body style="--accent: {{.Accent}}" hx-headers='{"X-CSRF-Token":"{{.CSRF}}"}' data-gamepad-nav>
-<div class="shell">
-<aside class="side">
-  <a class="brand" href="/" data-nav-skip>{{template "icon" "logo"}}<span>FlyPlay</span></a>
+<header class="topnav">
+  <a class="brand" href="/" data-nav-skip>{{template "icon" "logo"}}<span>Fly<em>Play</em></span></a>
   <nav class="nav" aria-label="Main">
     <a href="/" {{if eq .Active "library"}}aria-current="page"{{end}}>{{template "icon" "library"}}<span>My Library</span></a>
     <a href="/history" {{if eq .Active "history"}}aria-current="page"{{end}}>{{template "icon" "history"}}<span>Play History</span></a>
-    <a href="/invitations" {{if eq .Active "invitations"}}aria-current="page"{{end}}>{{template "icon" "invite"}}<span>Invitations</span></a>
-    <a href="/settings" {{if eq .Active "settings"}}aria-current="page"{{end}}>{{template "icon" "settings"}}<span>Settings</span></a>
+    {{if .Session.IsOwner}}<a href="/invitations" {{if eq .Active "invitations"}}aria-current="page"{{end}}>{{template "icon" "invite"}}<span>Invitations</span></a>
+    <a href="/settings" {{if eq .Active "settings"}}aria-current="page"{{end}}>{{template "icon" "settings"}}<span>Settings</span></a>{{end}}
   </nav>
-  <div class="spacer"></div>
-  <a class="btn primary add" href="/add" aria-label="Add Game">{{template "icon" "plus"}}<span>Add Game</span></a>
-</aside>
-<div class="main">
-<header class="top">
-  {{if eq .Active "library"}}{{if .D.Total}}
-  <div class="search">{{template "icon" "search"}}<label class="sr" for="q">Search games</label>
-    <input type="search" id="q" name="q" form="filters" placeholder="Search by name, tag or genre" value="{{.D.Query.Search}}" autocomplete="off"></div>
-  {{end}}{{end}}
   <div class="right">
     <span class="chip pad-chip" id="pad-chip" title="Controller status">{{template "icon" "gamepad"}}<span>No controller</span></span>
-    <a class="chip" href="/settings/profiles" title="Player profile">{{template "icon" "user"}}{{.Session.Profile.Name}}</a>
+    {{if .Session.IsOwner}}<a class="btn primary add" href="/add" aria-label="Add Game">{{template "icon" "plus"}}<span>Add Game</span></a>{{end}}
+    <a class="avatar" href="/account" {{if eq .Active "account"}}aria-current="page"{{end}} style="--h: {{hue .Session.User.ID}}" aria-label="Account: {{.Session.User.Name}}" title="{{.Session.User.Name}}{{if ne .Session.Profile.ID .Session.User.ProfileID}} · playing as {{.Session.Profile.Name}}{{end}}">{{initials .Session.User.Name}}</a>
   </div>
 </header>
 <main class="content" id="main">{{end}}
 
 {{define "shell-end"}}</main>
-</div>
-</div>
 {{template "flash" .}}
 <script src="/static/vendor/htmx.min.js"></script>
 <script src="/static/js/gamepad.js"></script>
@@ -65,11 +54,25 @@
       <a href="/play/{{.G.ID}}">Play</a>
       {{if .G.LastSave}}<a href="/play/{{.G.ID}}?mode=continue">Continue</a>{{end}}
       <a href="/games/{{.G.ID}}">Details</a>
-      <button type="button" hx-post="/games/{{.G.ID}}/favorite" hx-swap="none" data-reload>{{if .G.Favorite}}Remove favorite{{else}}Add to favorites{{end}}</button>
+      {{if .Owner}}<button type="button" hx-post="/games/{{.G.ID}}/favorite" hx-swap="none" data-reload>{{if .G.Favorite}}Remove favorite{{else}}Add to favorites{{end}}</button>
       <a href="/invitations?game={{.G.ID}}">Invite to play</a>
-      <a href="/add?update={{.G.ID}}">Update game</a>
+      <a href="/add?update={{.G.ID}}">Update game</a>{{end}}
     </div>
   </details>
 </div>{{end}}
 
 {{define "csrf"}}<input type="hidden" name="_csrf" value="{{.CSRF}}">{{end}}
+
+{{define "auth-start"}}{{template "head" .}}
+<body style="--accent: {{.Accent}}" data-gamepad-nav>
+<div class="auth">
+<div class="art" aria-hidden="true"><i></i><b></b></div>
+<main class="form"><div class="box">
+  <a class="brand" href="/">{{template "icon" "logo"}}<span>Fly<em>Play</em></span></a>{{end}}
+
+{{define "auth-end"}}</div></main>
+</div>
+</body></html>{{end}}
+
+{{define "google-button"}}<a class="btn big google" href="/auth/google"><span class="g" aria-hidden="true">G</span>Continue with Google</a>
+<div class="or"><span>or use email</span></div>{{end}}

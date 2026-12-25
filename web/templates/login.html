@@ -1,14 +1,14 @@
-{{define "page"}}{{template "head" .}}
-<body style="--accent: {{.Accent}}">
-<main class="auth"><div class="box">
-  <div class="brand">{{template "icon" "logo"}}<span>FlyPlay</span></div>
+{{define "page"}}{{template "auth-start" .}}
   <h1>Sign in</h1>
-  <p class="muted">Owner access to the game library.</p>
+  <p class="muted">Your games, your server, your progress.</p>
   {{if .Flash}}<div class="notice {{if .FlashError}}err{{else}}ok{{end}}" role="alert">{{.Flash}}</div>{{end}}
-  <form method="post" action="/login" class="panel">
-    <div class="field"><label for="password">Password</label><input type="password" id="password" name="password" required autocomplete="current-password" autofocus></div>
+  {{if .D.NeedsEmail}}<div class="notice">FlyPlay now uses accounts. Enter the email address you want for the owner account together with your existing owner password.</div>{{end}}
+  {{if .D.Google}}{{template "google-button" .}}{{end}}
+  <form method="post" action="/login">
+    <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" required autocomplete="username" autofocus></div>
+    <div class="field"><label for="password">Password</label><input type="password" id="password" name="password" required autocomplete="current-password"></div>
     <button class="btn primary big" type="submit">Sign in</button>
   </form>
-  <p class="alt">Invited by a friend? <a href="/join">Enter an invitation code</a></p>
-</div></main>
-</body></html>{{end}}
+  <details class="help"><summary>Forgot your password?</summary><p class="small muted">FlyPlay sends no email. A member asks the owner for a new password (Settings → Accounts). The owner runs <code>flyplay -reset-password</code> on the server.</p></details>
+  <p class="alt">{{if .D.Open}}New here? <a href="/signup">Create an account</a> · {{end}}<a href="/join">I have an invitation code</a></p>
+{{template "auth-end" .}}{{end}}

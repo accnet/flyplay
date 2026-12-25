@@ -8,7 +8,7 @@
 services:
   flyplay:
     build: .
-    image: flyplay:1.0.0
+    image: flyplay:1.1.0
     container_name: flyplay
     restart: unless-stopped
     ports:
@@ -20,6 +20,8 @@ services:
       FLYPLAY_PUBLIC_URL: "${FLYPLAY_PUBLIC_URL:-}"
       FLYPLAY_GAME_PUBLIC_URL: "${FLYPLAY_GAME_PUBLIC_URL:-}"
       FLYPLAY_TRUST_PROXY: "${FLYPLAY_TRUST_PROXY:-false}"
+      FLYPLAY_GOOGLE_CLIENT_ID: "${FLYPLAY_GOOGLE_CLIENT_ID:-}"
+      FLYPLAY_GOOGLE_CLIENT_SECRET: "${FLYPLAY_GOOGLE_CLIENT_SECRET:-}"
       FLYPLAY_MAX_UPLOAD_MB: "${FLYPLAY_MAX_UPLOAD_MB:-256}"
       FLYPLAY_MAX_GAME_MB: "${FLYPLAY_MAX_GAME_MB:-512}"
       FLYPLAY_MAX_LIBRARY_MB: "${FLYPLAY_MAX_LIBRARY_MB:-20480}"

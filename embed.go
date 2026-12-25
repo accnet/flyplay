@@ -7,7 +7,7 @@ import "embed"
 var Assets embed.FS
 
 // Version is the application version (overridable with -ldflags).
-var Version = "1.0.0"
+var Version = "1.1.0"
 
 // SDKVersion is the version of the bundled game SDK.
 const SDKVersion = "1.0.0"

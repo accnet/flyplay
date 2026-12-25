@@ -1,6 +1,6 @@
 {{define "page"}}{{template "head" .}}
 <body style="--accent: {{.Accent}}">
-<main class="auth"><div class="box" style="text-align:center">
+<main class="solo"><div class="box" style="text-align:center">
   <div class="brand" style="justify-content:center">{{template "icon" "logo"}}<span>FlyPlay</span></div>
   <h1>{{if eq .D.Code 404}}Not found{{else if eq .D.Code 403}}No access{{else}}Something went wrong{{end}}</h1>
   <p class="muted">{{.D.Message}}</p>

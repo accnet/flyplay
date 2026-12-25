@@ -61,7 +61,7 @@ func main() {
 		fatal("startup: %v", err)
 	}
 	if *resetPw {
-		fmt.Fprint(os.Stderr, "New owner password (at least 8 characters): ")
+		fmt.Fprint(os.Stderr, "New owner password (at least 10 characters): ")
 		line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
 		err := a.ResetOwnerPassword(strings.TrimRight(line, "\r\n"))
 		a.Close()

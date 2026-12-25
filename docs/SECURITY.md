@@ -31,9 +31,12 @@ malicious owner; browser zero-days; denial of service by an authenticated owner.
 
 ### Authentication and sessions
 - No default password. The owner account is created on first run; from anywhere but the machine itself this requires the one-time **setup code** printed on the server console. "The machine itself" means a direct loopback connection with a loopback `Host` and no proxy headers (this also defeats DNS rebinding).
-- Password: PBKDF2-HMAC-SHA256, 600 000 iterations, random salt, constant-time comparison. Minimum 8 characters.
+- Password: PBKDF2-HMAC-SHA256, 600 000 iterations, random salt, constant-time comparison. Minimum 10 characters.
 - Session tokens are 256-bit random values; only their SHA-256 is stored. Cookie: `HttpOnly`, `SameSite=Lax`, `Secure` when served over HTTPS. Changing the password signs out all other sessions.
-- Sign-in failures are rate-limited: 5 per client address per 5 minutes.
+- Sign-in failures are rate-limited: 5 per client address per 5 minutes. Unknown emails cost the same hashing time as known ones.
+- **Accounts** ([ADR 0012](decisions/0012-accounts-and-google-sign-in.md)): registration is closed by default; when open, 5 sign-ups per address per hour and 200 accounts at most. Members are pinned to their own profile and are refused (403) on every library-management, invitation and settings route; the templates also omit those controls. Email addresses are not verified (no mail is sent) and are treated as sign-in names only.
+- Each account can list and revoke its sessions; a password change or an owner-set password ends that account's other sessions and play tokens. Changing the email or disconnecting Google needs the current password. The owner account cannot be deleted from the browser.
+- **Google sign-in** (only when configured): authorization-code flow with PKCE and a random state bound to an HttpOnly, path-scoped cookie that is cleared on use. The ID token comes straight from the token endpoint over TLS and its issuer, audience, expiry and `email_verified` are checked. A Google identity is never attached to an existing account by matching email; linking requires being signed in to that account. The client secret and authorization codes are never logged.
 
 ### Request forgery and framing
 - Every state-changing request needs a per-session CSRF token (header or form field) **and** must not come from another origin (`Origin` / `Sec-Fetch-Site` checks; `Origin: null` is rejected).
@@ -54,6 +57,8 @@ malicious owner; browser zero-days; denial of service by an authenticated owner.
 - Default bind is `127.0.0.1`. LAN access is an explicit setting. Internet access is documented only behind a reverse proxy with HTTPS and two hostnames.
 
 ## Honest limits
+- Google sign-in has been exercised only against a stand-in provider in tests, not against Google's production endpoints.
+- With registration open on an Internet-facing console, anyone can create a member account and play the library.
 
 - **Anything sent to a browser can be copied.** A guest (or anyone they share their screen with) can save the game's files while they have access. Invitations control access to the server, not what happens to assets already delivered.
 - With *Allow external network* on, a game can send anything it knows (its own saves, the player's display name) to any HTTPS host. It still cannot read launcher data.

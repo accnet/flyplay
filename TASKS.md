@@ -74,3 +74,13 @@ plan alone.
 ## Tests
 - [x] Backend (13), HTTP (10), SDK (17), browser E2E (18)
 - [x] Hostile-package and guest-permission security tests
+
+## 1.1.0 — FlyPlay, accounts, new layout
+- [x] Rename FlyArcade → FlyPlay (module, binary, env, cookies, DB file, SDK)
+- [x] Top navigation, horizontal Settings tabs, dark game-store layout, no thick accent borders
+- [x] Accounts: migration 002, email + password sign-up/sign-in, member role, Account page, sessions, owner management
+- [x] Optional Google sign-in (PKCE, state, explicit linking)
+- [x] Tests: core, HTTP (member/guest/anonymous, fake Google), browser scenario 18
+- [x] ADR 0012, README, SECURITY, API, TEST-PLAN, CHANGELOG
+- [ ] Try Google sign-in against real Google with the owner's Client ID
+- [ ] Decide whether to add email sending (verification, self-service reset)

@@ -1,0 +1,19 @@
+{{define "page"}}{{template "auth-start" .}}
+  <h1>Create your account</h1>
+  <p class="muted">One account keeps your saves, play time and achievements.</p>
+  {{if .Flash}}<div class="notice {{if .FlashError}}err{{else}}ok{{end}}" role="alert">{{.Flash}}</div>{{end}}
+  {{if .D.Open}}
+  {{if .D.Google}}{{template "google-button" .}}{{end}}
+  <form method="post" action="/signup">
+    <div class="field"><label for="name">Display name</label><input type="text" id="name" name="name" required maxlength="40" autocomplete="nickname" autofocus></div>
+    <div class="field"><label for="email">Email</label><input type="email" id="email" name="email" required autocomplete="username"></div>
+    <div class="field"><label for="password">Password</label><input type="password" id="password" name="password" required minlength="10" autocomplete="new-password"><div class="hint">At least 10 characters.</div></div>
+    <div class="field"><label for="password2">Repeat password</label><input type="password" id="password2" name="password2" required minlength="10" autocomplete="new-password"></div>
+    <button class="btn primary big" type="submit">Create account</button>
+  </form>
+  <p class="small muted" style="margin-top:.9rem">Your email is only your sign-in name here. FlyPlay sends no email.</p>
+  {{else}}
+  <div class="notice warn">New accounts are turned off on this console. Ask the owner to open registration, or to send you an invitation code for a game.</div>
+  {{end}}
+  <p class="alt">Already have an account? <a href="/login">Sign in</a> · <a href="/join">I have an invitation code</a></p>
+{{template "auth-end" .}}{{end}}

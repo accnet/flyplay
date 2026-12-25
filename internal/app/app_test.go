@@ -29,7 +29,7 @@ func testApp(t *testing.T) *App {
 
 func owner(t *testing.T, a *App) *Session {
 	t.Helper()
-	tok, err := a.Setup("Owner", "password-123", "", true)
+	tok, err := a.Setup("Owner", "owner@example.com", "password-123", "", true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,7 +103,7 @@ func stagingEmpty(t *testing.T, a *App) {
 
 func TestMigrationAndReopen(t *testing.T) {
 	a := testApp(t)
-	if a.SchemaVersion() != 1 {
+	if a.SchemaVersion() != 2 {
 		t.Fatalf("schema version = %d", a.SchemaVersion())
 	}
 	owner(t, a)
@@ -121,7 +121,7 @@ func TestMigrationAndReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer b.Close()
-	if !b.SetupDone() || b.SchemaVersion() != 1 {
+	if !b.SetupDone() || b.SchemaVersion() != 2 {
 		t.Fatal("data did not survive reopen")
 	}
 	// A database from a newer build must be refused, not silently used.
@@ -134,29 +134,29 @@ func TestMigrationAndReopen(t *testing.T) {
 
 func TestSetupOnlyOnceAndLogin(t *testing.T) {
 	a := testApp(t)
-	if _, err := a.Setup("Remote", "password-123", "wrong", false); !errors.Is(err, ErrForbidden) {
+	if _, err := a.Setup("Remote", "owner@example.com", "password-123", "wrong", false); !errors.Is(err, ErrForbidden) {
 		t.Fatalf("remote setup without code: %v", err)
 	}
-	if _, err := a.Setup("A", "short", "", true); !errors.Is(err, ErrInvalid) {
+	if _, err := a.Setup("A", "owner@example.com", "short", "", true); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("weak password accepted: %v", err)
 	}
 	owner(t, a)
-	if _, err := a.Setup("Again", "password-456", "", true); !errors.Is(err, ErrConflict) {
+	if _, err := a.Setup("Again", "owner@example.com", "password-456", "", true); !errors.Is(err, ErrConflict) {
 		t.Fatalf("second setup: %v", err)
 	}
-	if _, err := a.Login("password-123", "1.1.1.1"); err != nil {
+	if _, err := a.Login("owner@example.com", "password-123", "1.1.1.1"); err != nil {
 		t.Fatal(err)
 	}
 	for i := 0; i < 5; i++ {
-		if _, err := a.Login("nope", "2.2.2.2"); !errors.Is(err, ErrForbidden) {
+		if _, err := a.Login("owner@example.com", "nope", "2.2.2.2"); !errors.Is(err, ErrForbidden) {
 			t.Fatalf("attempt %d: %v", i, err)
 		}
 	}
-	if _, err := a.Login("password-123", "2.2.2.2"); !errors.Is(err, ErrRateLimit) {
+	if _, err := a.Login("owner@example.com", "password-123", "2.2.2.2"); !errors.Is(err, ErrRateLimit) {
 		t.Fatalf("expected rate limit, got %v", err)
 	}
 	// Command-line recovery: new password works, old one and old sessions do not.
-	tok, _ := a.Login("password-123", "3.3.3.3")
+	tok, _ := a.Login("owner@example.com", "password-123", "3.3.3.3")
 	if err := a.ResetOwnerPassword("short"); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("weak reset accepted: %v", err)
 	}
@@ -166,14 +166,14 @@ func TestSetupOnlyOnceAndLogin(t *testing.T) {
 	if _, err := a.Authenticate(tok); err == nil {
 		t.Fatal("old session survived a password reset")
 	}
-	if _, err := a.Login("password-123", "3.3.3.3"); !errors.Is(err, ErrForbidden) {
+	if _, err := a.Login("owner@example.com", "password-123", "3.3.3.3"); !errors.Is(err, ErrForbidden) {
 		t.Fatalf("old password still works: %v", err)
 	}
-	if _, err := a.Login("recovered-pass-9", "3.3.3.3"); err != nil {
+	if _, err := a.Login("owner@example.com", "recovered-pass-9", "3.3.3.3"); err != nil {
 		t.Fatal(err)
 	}
 	var stored string
-	a.db.QueryRow("SELECT value FROM settings WHERE key='owner_password_hash'").Scan(&stored)
+	a.db.QueryRow("SELECT password_hash FROM users WHERE role='owner'").Scan(&stored)
 	if strings.Contains(stored, "recovered-pass-9") || !strings.HasPrefix(stored, "pbkdf2-sha256$") {
 		t.Fatal("password not hashed")
 	}
@@ -760,7 +760,7 @@ func TestBackupRestoreRoundTrip(t *testing.T) {
 	if st.HighScore == nil || *st.HighScore != 777 || len(st.Saves) != 1 {
 		t.Fatalf("progress not restored: %+v", st)
 	}
-	if _, err := a.Login("password-123", "1.2.3.4"); err != nil {
+	if _, err := a.Login("owner@example.com", "password-123", "1.2.3.4"); err != nil {
 		t.Fatalf("login after restore: %v", err)
 	}
 	// The replaced data was set aside, not deleted.
