@@ -117,7 +117,17 @@ func (s *Server) isLocal(r *http.Request) bool {
 		return false
 	}
 	ip := net.ParseIP(h)
-	return ip != nil && ip.IsLoopback()
+	if ip == nil || !ip.IsLoopback() {
+		return false
+	}
+	// The address bar must also name this machine; otherwise a web page that
+	// re-points its own hostname at 127.0.0.1 (DNS rebinding) would count as local.
+	host := strings.Trim(hostOnly(r.Host), "[]")
+	if strings.EqualFold(host, "localhost") {
+		return true
+	}
+	hip := net.ParseIP(host)
+	return hip != nil && hip.IsLoopback()
 }
 
 // ---- responses ----
@@ -389,7 +399,9 @@ func (s *Server) AppHandler() http.Handler {
 	m.HandleFunc("POST /invitations", s.owner(s.invitationCreate))
 	m.HandleFunc("POST /invitations/{id}/{action}", s.owner(s.invitationAction))
 
-	m.HandleFunc("GET /settings", s.owner(func(w http.ResponseWriter, r *http.Request) { http.Redirect(w, r, "/settings/general", http.StatusSeeOther) }))
+	m.HandleFunc("GET /settings", s.owner(func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/settings/general", http.StatusSeeOther)
+	}))
 	m.HandleFunc("GET /settings/{section}", s.owner(s.settingsPage))
 	m.HandleFunc("POST /settings/general", s.owner(s.settingsGeneral))
 	m.HandleFunc("POST /settings/appearance", s.owner(s.settingsAppearance))

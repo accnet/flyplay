@@ -506,7 +506,11 @@ func (a *App) Stage(r io.Reader, fileName string) (*Staged, error) {
 	st.ID, st.FileName, st.CreatedAt = id, cleanName(filepath.Base(fileName), 120), now()
 	if st.Title == "" {
 		base := strings.TrimSuffix(st.FileName, filepath.Ext(st.FileName))
-		st.Title = cleanName(strings.NewReplacer("_", " ", "-", " ").Replace(base), 100)
+		words := strings.Fields(strings.NewReplacer("_", " ", "-", " ").Replace(base))
+		for i, w := range words {
+			words[i] = strings.ToUpper(w[:1]) + w[1:]
+		}
+		st.Title = cleanName(strings.Join(words, " "), 100)
 		if st.Title == "" || st.Title == "index" {
 			st.Title = "Untitled Game"
 		}

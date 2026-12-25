@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	heartbeatCap   = 20             // max seconds credited per heartbeat
+	heartbeatCap   = 20               // max seconds credited per heartbeat
 	sessionTimeout = 10 * time.Minute // no heartbeat => abandoned
 	maxSlots       = 20
 	saveBackups    = 5
@@ -697,7 +697,7 @@ func (a *App) History(profileID string, limit, offset int) ([]HistoryEntry, erro
 // ---- controller mappings ----
 
 // ControllerMappings returns all mappings of a profile as
-// {"<gameID or ''>": {"<controller id>": mapping}}.
+// {"<gameID or ”>": {"<controller id>": mapping}}.
 func (a *App) ControllerMappings(profileID string) (map[string]map[string]json.RawMessage, error) {
 	rows, err := a.db.Query("SELECT game_id, controller_id, mapping FROM controller_mappings WHERE profile_id=?", profileID)
 	if err != nil {

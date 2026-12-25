@@ -77,13 +77,13 @@ func (s *Server) playStart(w http.ResponseWriter, r *http.Request) {
 		// Everything the game is told about the platform. No ids, tokens or
 		// credentials of the launcher are included.
 		"platform": map[string]any{
-			"protocol":   flyarcade.ProtocolVersion,
-			"sdkVersion": flyarcade.SDKVersion,
-			"host":       map[string]any{"name": "FlyArcade", "version": flyarcade.Version},
-			"player":     map[string]any{"name": ses.Profile.Name, "guest": !ses.IsOwner()},
-			"game":       map[string]any{"id": pkg, "title": g.Title, "version": g.Version, "saveSchemaVersion": g.SaveSchemaVersion},
-			"launch":     ps.Launch,
-			"limits":     map[string]any{"saveBytes": s.cfg.MaxSaveKB << 10, "saveSlots": 20},
+			"protocol":     flyarcade.ProtocolVersion,
+			"sdkVersion":   flyarcade.SDKVersion,
+			"host":         map[string]any{"name": "FlyArcade", "version": flyarcade.Version},
+			"player":       map[string]any{"name": ses.Profile.Name, "guest": !ses.IsOwner()},
+			"game":         map[string]any{"id": pkg, "title": g.Title, "version": g.Version, "saveSchemaVersion": g.SaveSchemaVersion},
+			"launch":       ps.Launch,
+			"limits":       map[string]any{"saveBytes": s.cfg.MaxSaveKB << 10, "saveSlots": 20},
 			"capabilities": map[string]bool{"score": true, "save": true, "achievements": true, "input": true, "lifecycle": true, "audio": true},
 		},
 	})
