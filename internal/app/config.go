@@ -74,43 +74,43 @@ func envInt(k string, def int64) (int64, error) {
 // ConfigFromEnv builds the configuration and validates it.
 func ConfigFromEnv() (Config, error) {
 	c := Config{
-		DataDir:       envStr("FLYARCADE_DATA_DIR", "./data"),
-		Bind:          envStr("FLYARCADE_BIND", "127.0.0.1"),
-		PublicURL:     strings.TrimRight(envStr("FLYARCADE_PUBLIC_URL", ""), "/"),
-		GamePublicURL: strings.TrimRight(envStr("FLYARCADE_GAME_PUBLIC_URL", ""), "/"),
-		TrustProxy:    envStr("FLYARCADE_TRUST_PROXY", "false") == "true",
+		DataDir:       envStr("FLYPLAY_DATA_DIR", "./data"),
+		Bind:          envStr("FLYPLAY_BIND", "127.0.0.1"),
+		PublicURL:     strings.TrimRight(envStr("FLYPLAY_PUBLIC_URL", ""), "/"),
+		GamePublicURL: strings.TrimRight(envStr("FLYPLAY_GAME_PUBLIC_URL", ""), "/"),
+		TrustProxy:    envStr("FLYPLAY_TRUST_PROXY", "false") == "true",
 	}
 	var err error
 	var n int64
-	if n, err = envInt("FLYARCADE_PORT", 8484); err != nil {
+	if n, err = envInt("FLYPLAY_PORT", 8484); err != nil {
 		return c, err
 	}
 	c.Port = int(n)
-	if n, err = envInt("FLYARCADE_GAME_PORT", 8485); err != nil {
+	if n, err = envInt("FLYPLAY_GAME_PORT", 8485); err != nil {
 		return c, err
 	}
 	c.GamePort = int(n)
-	if c.MaxUploadMB, err = envInt("FLYARCADE_MAX_UPLOAD_MB", 256); err != nil {
+	if c.MaxUploadMB, err = envInt("FLYPLAY_MAX_UPLOAD_MB", 256); err != nil {
 		return c, err
 	}
-	if c.MaxGameMB, err = envInt("FLYARCADE_MAX_GAME_MB", 512); err != nil {
+	if c.MaxGameMB, err = envInt("FLYPLAY_MAX_GAME_MB", 512); err != nil {
 		return c, err
 	}
-	if c.MaxLibraryMB, err = envInt("FLYARCADE_MAX_LIBRARY_MB", 20480); err != nil {
+	if c.MaxLibraryMB, err = envInt("FLYPLAY_MAX_LIBRARY_MB", 20480); err != nil {
 		return c, err
 	}
-	if n, err = envInt("FLYARCADE_MAX_FILES", 5000); err != nil {
+	if n, err = envInt("FLYPLAY_MAX_FILES", 5000); err != nil {
 		return c, err
 	}
 	c.MaxFiles = int(n)
-	if c.MaxSaveKB, err = envInt("FLYARCADE_MAX_SAVE_KB", 1024); err != nil {
+	if c.MaxSaveKB, err = envInt("FLYPLAY_MAX_SAVE_KB", 1024); err != nil {
 		return c, err
 	}
 	if c.Port == c.GamePort {
-		return c, fmt.Errorf("FLYARCADE_PORT and FLYARCADE_GAME_PORT must differ: games are served from a separate origin")
+		return c, fmt.Errorf("FLYPLAY_PORT and FLYPLAY_GAME_PORT must differ: games are served from a separate origin")
 	}
 	if (c.PublicURL == "") != (c.GamePublicURL == "") {
-		return c, fmt.Errorf("set both FLYARCADE_PUBLIC_URL and FLYARCADE_GAME_PUBLIC_URL, or neither")
+		return c, fmt.Errorf("set both FLYPLAY_PUBLIC_URL and FLYPLAY_GAME_PUBLIC_URL, or neither")
 	}
 	if c.PublicURL != "" {
 		a, err1 := url.Parse(c.PublicURL)

@@ -1,4 +1,4 @@
-// Package app contains FlyArcade's domain logic: library, import, play
+// Package app contains FlyPlay's domain logic: library, import, play
 // sessions, saves, invitations, backup. It has no HTTP dependencies so the
 // same services can back the web UI, REST API and (later) an MCP server.
 package app
@@ -21,7 +21,7 @@ import (
 
 	_ "modernc.org/sqlite"
 
-	"flyarcade"
+	"flyplay"
 )
 
 // Common domain errors, mapped to HTTP status codes by the transport layer.
@@ -74,7 +74,7 @@ func (a *App) dir(parts ...string) string {
 	return filepath.Join(append([]string{a.Cfg.DataDir}, parts...)...)
 }
 
-func (a *App) dbPath() string { return a.dir("flyarcade.db") }
+func (a *App) dbPath() string { return a.dir("flyplay.db") }
 
 // Open prepares the data directory, opens the database and runs migrations.
 func Open(cfg Config, log *slog.Logger) (*App, error) {
@@ -87,7 +87,7 @@ func Open(cfg Config, log *slog.Logger) (*App, error) {
 	}
 	cfg.DataDir = abs
 	a := &App{Cfg: cfg, Log: log, tokens: newPlayTokens(), limiter: newRateLimiter()}
-	// A data directory FlyArcade creates is private to the account running it.
+	// A data directory FlyPlay creates is private to the account running it.
 	if err := os.MkdirAll(abs, 0o700); err != nil {
 		return nil, fmt.Errorf("data dir: %w", err)
 	}
@@ -165,7 +165,7 @@ func (a *App) Close() error {
 // migrate applies embedded SQL migrations in order, tracking the schema
 // version in PRAGMA user_version. An existing database is snapshotted first.
 func (a *App) migrate() error {
-	entries, err := fs.ReadDir(flyarcade.Assets, "migrations")
+	entries, err := fs.ReadDir(flyplay.Assets, "migrations")
 	if err != nil {
 		return err
 	}
@@ -181,7 +181,7 @@ func (a *App) migrate() error {
 		return err
 	}
 	if cur > len(names) {
-		return fmt.Errorf("database schema v%d is newer than this FlyArcade build (v%d); upgrade the application", cur, len(names))
+		return fmt.Errorf("database schema v%d is newer than this FlyPlay build (v%d); upgrade the application", cur, len(names))
 	}
 	if cur > 0 && cur < len(names) {
 		dst := a.dir("backups", fmt.Sprintf("pre-migration-v%d-%s.db", cur, time.Now().UTC().Format("20060102-150405")))
@@ -192,7 +192,7 @@ func (a *App) migrate() error {
 		a.Log.Info("database backed up before migration", "file", dst)
 	}
 	for i := cur; i < len(names); i++ {
-		sqlText, err := fs.ReadFile(flyarcade.Assets, "migrations/"+names[i])
+		sqlText, err := fs.ReadFile(flyplay.Assets, "migrations/"+names[i])
 		if err != nil {
 			return err
 		}

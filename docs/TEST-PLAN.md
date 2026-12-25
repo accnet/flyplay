@@ -80,7 +80,7 @@ rules.
 
 ## What is not covered — stated plainly
 
-- **Real controller hardware.** No physical gamepad was available. The suite replaces `navigator.getGamepads()` with a simulated standard-layout pad, which exercises FlyArcade's code but not browser/driver quirks, non-standard layouts, rumble or Bluetooth reconnects. Use *Settings → Controllers → Test* with your own controller.
+- **Real controller hardware.** No physical gamepad was available. The suite replaces `navigator.getGamepads()` with a simulated standard-layout pad, which exercises FlyPlay's code but not browser/driver quirks, non-standard layouts, rumble or Bluetooth reconnects. Use *Settings → Controllers → Test* with your own controller.
 - **Browsers other than Chromium.** Firefox and Safari were not run. The features used (sandboxed iframes, CSP, MessageChannel, Gamepad API) are standard, but Safari's Gamepad API and sandbox behaviour in particular should be checked by hand.
 - **Windows and macOS at run time.** Binaries cross-compile; only Linux was executed. Path handling uses `os.Root` and `filepath`, and atomic rename is used within one volume, but a manual smoke test on Windows is still due.
 - **External network blocking** was observed in an environment without Internet access, so the E2E "external fetch blocked" probe alone does not distinguish CSP from no connectivity. The CSP header itself is asserted in `TestGameOrigin`.

@@ -4,7 +4,7 @@
   "title": "Gridline Bastion",
   "description": "Hold the core. Pilot a lone turret-skiff through neon waves, hide behind breakable barricades and grab power-ups before the grid is overrun.",
   "version": "1.0.0",
-  "author": "FlyArcade demo",
+  "author": "FlyPlay demo",
   "entry": "index.html",
   "cover": "assets/cover.png",
   "screenshots": ["assets/screenshot-1.png"],

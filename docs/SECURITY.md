@@ -48,7 +48,7 @@ malicious owner; browser zero-days; denial of service by an authenticated owner.
 
 ### Secrets and logs
 - Passwords, session tokens, CSRF tokens, play tokens and invitation codes are never logged. The setup code is printed once to the console on first run only.
-- The database (which holds the password hash, session-token hashes and the HMAC key for invitation codes) and backup archives are created with owner-only permissions (`0600`); a data directory FlyArcade creates is `0700`. Backups contain the same hashes and key: store them as carefully as the data directory.
+- The database (which holds the password hash, session-token hashes and the HMAC key for invitation codes) and backup archives are created with owner-only permissions (`0600`); a data directory FlyPlay creates is `0700`. Backups contain the same hashes and key: store them as carefully as the data directory.
 
 ### Network exposure
 - Default bind is `127.0.0.1`. LAN access is an explicit setting. Internet access is documented only behind a reverse proxy with HTTPS and two hostnames.
@@ -61,7 +61,7 @@ malicious owner; browser zero-days; denial of service by an authenticated owner.
 - A game can waste CPU, memory or battery in the player's browser tab. The browser's own limits apply; the owner can always leave through the overlay or close the tab.
 - Play tokens live in memory: restarting the server ends running play sessions (progress already saved is kept).
 - There is no per-guest bandwidth limit and no audit log UI in V1.
-- TLS is not terminated by FlyArcade; use a reverse proxy.
+- TLS is not terminated by FlyPlay; use a reverse proxy.
 
 ## Verification
 
@@ -80,5 +80,5 @@ malicious owner; browser zero-days; denial of service by an authenticated owner.
 ## Reporting
 
 This is a self-hosted personal project. If you find a problem, fix or report it
-in the repository you obtained FlyArcade from; do not expose an instance to the
+in the repository you obtained FlyPlay from; do not expose an instance to the
 Internet until it is resolved.

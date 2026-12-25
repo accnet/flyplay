@@ -1,11 +1,11 @@
-// Gridline Bastion: an original demo game showing a full FlyArcade SDK
+// Gridline Bastion: an original demo game showing a full FlyPlay SDK
 // integration (score, session, checkpoints, autosave, achievements,
 // lifecycle and semantic controller input). It also runs standalone.
 (function () {
   'use strict';
   var W = 960, H = 540, CELL = 30;
   var canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
-  var FA = window.FlyArcade;
+  var FA = window.FlyPlay;
   var scale = 1, ox = 0, oy = 0;
   var mouse = { x: W / 2, y: 0, active: false, down: false };
 
@@ -263,12 +263,12 @@
 
     return FA.save.list().then(function (list) {
       hasSave = list.some(function (s) { return s.compatible; });
-      if (platform.launch.mode === 'continue' && platform.launch.slot && platform.mode === 'flyarcade') {
+      if (platform.launch.mode === 'continue' && platform.launch.slot && platform.mode === 'flyplay') {
         return FA.save.get(platform.launch.slot).then(function (data) { if (restore(data)) { flash('Progress restored'); return FA.session.start(); } });
       }
     });
   }).catch(function (err) {
-    console.warn('FlyArcade SDK unavailable, playing without saves:', err);
+    console.warn('FlyPlay SDK unavailable, playing without saves:', err);
   }).then(function () {
     FA.session.ready().catch(function () {});
     requestAnimationFrame(frame);

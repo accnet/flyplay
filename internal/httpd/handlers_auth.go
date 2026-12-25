@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"time"
 
-	"flyarcade/internal/app"
+	"flyplay/internal/app"
 )
 
 func (s *Server) home(w http.ResponseWriter, r *http.Request) {

@@ -15,7 +15,7 @@ import (
 	"strings"
 	"time"
 
-	"flyarcade"
+	"flyplay"
 )
 
 type BackupInfo struct {
@@ -33,7 +33,7 @@ type backupMeta struct {
 	Games     int    `json:"games"`
 }
 
-var reBackupName = regexp.MustCompile(`^flyarcade-backup-[0-9]{8}-[0-9]{6}(-[a-z2-7]{4})?\.zip$`)
+var reBackupName = regexp.MustCompile(`^flyplay-backup-[0-9]{8}-[0-9]{6}(-[a-z2-7]{4})?\.zip$`)
 
 // CreateBackup writes a complete, consistent backup archive: a VACUUM INTO
 // snapshot of the database (safe while the app is running in WAL mode) plus
@@ -42,7 +42,7 @@ func (a *App) CreateBackup() (*BackupInfo, error) {
 	a.importMu.Lock()
 	defer a.importMu.Unlock()
 	stamp := time.Now().UTC().Format("20060102-150405")
-	name := "flyarcade-backup-" + stamp + "-" + NewID(4)[:4] + ".zip"
+	name := "flyplay-backup-" + stamp + "-" + NewID(4)[:4] + ".zip"
 	snap := a.dir("staging", "snapshot-"+NewID(6)+".db")
 	defer os.Remove(snap)
 	if _, err := a.db.Exec("VACUUM INTO ?", snap); err != nil {
@@ -61,13 +61,13 @@ func (a *App) CreateBackup() (*BackupInfo, error) {
 		}
 	}()
 	zw := zip.NewWriter(f)
-	meta := backupMeta{App: "flyarcade", Format: 1, Version: flyarcade.Version, Schema: a.SchemaVersion(), CreatedAt: time.Now().UTC().Format(time.RFC3339), Games: a.GameCount()}
+	meta := backupMeta{App: "flyplay", Format: 1, Version: flyplay.Version, Schema: a.SchemaVersion(), CreatedAt: time.Now().UTC().Format(time.RFC3339), Games: a.GameCount()}
 	mw, err := zw.Create("backup.json")
 	if err != nil {
 		return nil, err
 	}
 	json.NewEncoder(mw).Encode(meta)
-	if err := zipFile(zw, snap, "flyarcade.db", zip.Deflate); err != nil {
+	if err := zipFile(zw, snap, "flyplay.db", zip.Deflate); err != nil {
 		return nil, err
 	}
 	for _, sub := range []string{"games", "covers"} {
@@ -149,7 +149,7 @@ func (a *App) DeleteBackup(name string) error {
 
 // SaveUploadedBackup stores an uploaded backup archive so it can be restored.
 func (a *App) SaveUploadedBackup(r io.Reader) (string, error) {
-	name := "flyarcade-backup-" + time.Now().UTC().Format("20060102-150405") + "-" + NewID(4)[:4] + ".zip"
+	name := "flyplay-backup-" + time.Now().UTC().Format("20060102-150405") + "-" + NewID(4)[:4] + ".zip"
 	tmp := a.dir("backups", name+".tmp")
 	f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o600)
 	if err != nil {
@@ -193,10 +193,10 @@ func (a *App) Restore(name string) error {
 	}
 	var meta backupMeta
 	mb, err := os.ReadFile(filepath.Join(work, "backup.json"))
-	if err != nil || json.Unmarshal(mb, &meta) != nil || meta.App != "flyarcade" || meta.Format != 1 {
-		return Invalid("this file is not a FlyArcade backup")
+	if err != nil || json.Unmarshal(mb, &meta) != nil || meta.App != "flyplay" || meta.Format != 1 {
+		return Invalid("this file is not a FlyPlay backup")
 	}
-	newDB := filepath.Join(work, "flyarcade.db")
+	newDB := filepath.Join(work, "flyplay.db")
 	if err := verifyDB(newDB); err != nil {
 		return Invalid("the backup database is damaged: %v", err)
 	}
@@ -233,17 +233,17 @@ func (a *App) Restore(name string) error {
 		done = append(done, move{from, to})
 		return nil
 	}
-	for _, n := range []string{"flyarcade.db", "games", "covers"} {
+	for _, n := range []string{"flyplay.db", "games", "covers"} {
 		if err := mv(a.dir(n), filepath.Join(aside, n)); err != nil {
 			undo()
 			a.openDB()
 			return fmt.Errorf("restore: set current data aside: %w", err)
 		}
 	}
-	os.Remove(a.dir("flyarcade.db-wal"))
-	os.Remove(a.dir("flyarcade.db-shm"))
+	os.Remove(a.dir("flyplay.db-wal"))
+	os.Remove(a.dir("flyplay.db-shm"))
 	var swapErr error
-	for _, n := range []string{"flyarcade.db", "games", "covers"} {
+	for _, n := range []string{"flyplay.db", "games", "covers"} {
 		if swapErr = os.Rename(filepath.Join(work, n), a.dir(n)); swapErr != nil {
 			break
 		}
@@ -255,10 +255,10 @@ func (a *App) Restore(name string) error {
 		if a.db != nil {
 			a.db.Close()
 		}
-		for _, n := range []string{"flyarcade.db", "flyarcade.db-wal", "flyarcade.db-shm", "games", "covers"} {
+		for _, n := range []string{"flyplay.db", "flyplay.db-wal", "flyplay.db-shm", "games", "covers"} {
 			os.RemoveAll(a.dir(n))
 		}
-		for _, n := range []string{"flyarcade.db", "games", "covers"} {
+		for _, n := range []string{"flyplay.db", "games", "covers"} {
 			os.Rename(filepath.Join(aside, n), a.dir(n))
 		}
 		os.Remove(aside)
@@ -287,7 +287,7 @@ func verifyDB(path string) error {
 	}
 	var n int
 	if err := db.QueryRow("SELECT COUNT(*) FROM sqlite_master WHERE name IN ('games','profiles','settings')").Scan(&n); err != nil || n != 3 {
-		return errors.New("not a FlyArcade database")
+		return errors.New("not a FlyPlay database")
 	}
 	return nil
 }
@@ -319,7 +319,7 @@ func (a *App) Storage() (*StorageReport, error) {
 	r.CoversBytes, _ = dirSize(a.dir("covers"))
 	r.BackupsBytes, _ = dirSize(a.dir("backups"))
 	r.StagingBytes, _ = dirSize(a.dir("staging"))
-	for _, n := range []string{"flyarcade.db", "flyarcade.db-wal"} {
+	for _, n := range []string{"flyplay.db", "flyplay.db-wal"} {
 		if st, err := os.Stat(a.dir(n)); err == nil {
 			r.DBBytes += st.Size()
 		}

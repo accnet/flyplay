@@ -1,12 +1,12 @@
 /*!
- * FlyArcade Game SDK
- * Framework-free, dependency-free. Works inside FlyArcade (scores, saves,
+ * FlyPlay Game SDK
+ * Framework-free, dependency-free. Works inside FlyPlay (scores, saves,
  * achievements and controller input go to the launcher) and standalone
- * (the same API backed by local storage, so the game never needs FlyArcade).
+ * (the same API backed by local storage, so the game never needs FlyPlay).
  *
  * Usage:
- *   <script src="sdk/flyarcade.js"></script>
- *   const platform = await FlyArcade.init();
+ *   <script src="sdk/flyplay.js"></script>
+ *   const platform = await FlyPlay.init();
  */
 (function (root) {
   'use strict';
@@ -23,16 +23,16 @@
   var win = typeof window !== 'undefined' ? window : null;
   var doc = typeof document !== 'undefined' ? document : null;
 
-  function FlyArcadeError(code, message) {
+  function FlyPlayError(code, message) {
     var e = new Error(message || code);
-    e.name = 'FlyArcadeError';
+    e.name = 'FlyPlayError';
     e.code = code;
     return e;
   }
 
   // ---------------------------------------------------------------- state
   var st = {
-    mode: 'none',            // none | flyarcade | standalone
+    mode: 'none',            // none | flyplay | standalone
     initPromise: null,
     platform: null,
     port: null,
@@ -57,11 +57,11 @@
 
   function emit(event, data) {
     (st.listeners[event] || []).slice().forEach(function (fn) {
-      try { fn(data); } catch (err) { if (root.console) root.console.error('[FlyArcade] listener error', err); }
+      try { fn(data); } catch (err) { if (root.console) root.console.error('[FlyPlay] listener error', err); }
     });
   }
   function on(event, fn) {
-    if (typeof fn !== 'function') throw FlyArcadeError('invalid', 'listener must be a function');
+    if (typeof fn !== 'function') throw FlyPlayError('invalid', 'listener must be a function');
     (st.listeners[event] = st.listeners[event] || []).push(fn);
     return function off() {
       var l = st.listeners[event] || [], i = l.indexOf(fn);
@@ -83,7 +83,7 @@
       if (m.ok === true) p.resolve(m.result === undefined ? null : m.result);
       else {
         var err = isObject(m.error) ? m.error : {};
-        p.reject(FlyArcadeError(typeof err.code === 'string' ? err.code : 'error', typeof err.message === 'string' ? err.message : 'Request failed'));
+        p.reject(FlyPlayError(typeof err.code === 'string' ? err.code : 'error', typeof err.message === 'string' ? err.message : 'Request failed'));
       }
       return;
     }
@@ -115,12 +115,12 @@
   }
 
   function request(method, params, timeout) {
-    if (st.mode !== 'flyarcade' || !st.port) return Promise.reject(FlyArcadeError('unavailable', 'Not connected to FlyArcade'));
+    if (st.mode !== 'flyplay' || !st.port) return Promise.reject(FlyPlayError('unavailable', 'Not connected to FlyPlay'));
     return new Promise(function (resolve, reject) {
       var id = st.nextId++;
       var timer = setTimeout(function () {
         delete st.pending[id];
-        reject(FlyArcadeError('timeout', method + ' timed out'));
+        reject(FlyPlayError('timeout', method + ' timed out'));
       }, timeout || st.timeout);
       st.pending[id] = { resolve: resolve, reject: reject, timer: timer };
       try {
@@ -128,7 +128,7 @@
       } catch (err) {
         delete st.pending[id];
         clearTimeout(timer);
-        reject(FlyArcadeError('invalid', 'Data is not serializable: ' + (err && err.message)));
+        reject(FlyPlayError('invalid', 'Data is not serializable: ' + (err && err.message)));
       }
     });
   }
@@ -150,19 +150,19 @@
         // Only the embedding page may answer, and it must hand over a port.
         if (ev.source !== parent || !isObject(ev.data)) return;
         var d = ev.data;
-        if (d.flyarcade === 'reject') return finish(null);
-        if (d.flyarcade !== 'welcome' || d.protocol !== PROTOCOL || !ev.ports || !ev.ports[0] || !isObject(d.platform)) return;
+        if (d.flyplay === 'reject') return finish(null);
+        if (d.flyplay !== 'welcome' || d.protocol !== PROTOCOL || !ev.ports || !ev.ports[0] || !isObject(d.platform)) return;
         finish({ port: ev.ports[0], platform: d.platform });
       }
       var timer = setTimeout(function () { finish(null); }, timeout);
       win.addEventListener('message', onMessage);
       // No secrets are sent; the parent's origin is unknown to a sandboxed game.
-      try { parent.postMessage({ flyarcade: 'hello', protocol: PROTOCOL, sdkVersion: VERSION }, '*'); } catch (e) { finish(null); }
+      try { parent.postMessage({ flyplay: 'hello', protocol: PROTOCOL, sdkVersion: VERSION }, '*'); } catch (e) { finish(null); }
     });
   }
 
   // ----------------------------------------------------- standalone storage
-  function storageKey(k) { return 'flyarcade:' + st.gameId + ':' + k; }
+  function storageKey(k) { return 'flyplay:' + st.gameId + ':' + k; }
   function lsGet(k) {
     try {
       var v = win.localStorage.getItem(storageKey(k));
@@ -192,15 +192,15 @@
     attachInput();
     st.initPromise = handshake(wait).then(function (conn) {
       if (conn) {
-        st.mode = 'flyarcade';
+        st.mode = 'flyplay';
         st.port = conn.port;
         st.port.onmessage = onPortMessage;
         var p = conn.platform;
         st.platform = {
-          mode: 'flyarcade',
+          mode: 'flyplay',
           sdkVersion: VERSION,
           protocol: PROTOCOL,
-          host: isObject(p.host) ? { name: String(p.host.name || 'FlyArcade'), version: String(p.host.version || '') } : { name: 'FlyArcade', version: '' },
+          host: isObject(p.host) ? { name: String(p.host.name || 'FlyPlay'), version: String(p.host.version || '') } : { name: 'FlyPlay', version: '' },
           player: isObject(p.player) ? { name: String(p.player.name || 'Player'), guest: !!p.player.guest } : { name: 'Player', guest: false },
           game: isObject(p.game) ? { id: String(p.game.id || ''), title: String(p.game.title || ''), version: String(p.game.version || ''), saveSchemaVersion: Number(p.game.saveSchemaVersion) || 1 } : { id: '', title: '', version: '', saveSchemaVersion: 1 },
           launch: isObject(p.launch) ? { mode: p.launch.mode === 'continue' ? 'continue' : 'new', slot: typeof p.launch.slot === 'string' ? p.launch.slot : null } : { mode: 'new', slot: null },
@@ -238,7 +238,7 @@
   }
 
   function need() {
-    if (st.mode === 'none') throw FlyArcadeError('not_initialized', 'Call await FlyArcade.init() first');
+    if (st.mode === 'none') throw FlyPlayError('not_initialized', 'Call await FlyPlay.init() first');
   }
   // guard turns synchronous validation errors into rejected promises.
   function guard(fn) {
@@ -249,21 +249,21 @@
 
   // --------------------------------------------------------------- session
   var session = {
-    ready: guard(function () { return st.mode === 'flyarcade' ? request('session.ready') : null; }),
-    start: guard(function () { return st.mode === 'flyarcade' ? request('session.start') : null; }),
+    ready: guard(function () { return st.mode === 'flyplay' ? request('session.ready') : null; }),
+    start: guard(function () { return st.mode === 'flyplay' ? request('session.start') : null; }),
     end: guard(function (info) {
       var p = Promise.resolve();
       if (isObject(info) && typeof info.score === 'number') p = score.submit(info.score);
-      return p.then(function () { return st.mode === 'flyarcade' ? request('session.end') : null; });
+      return p.then(function () { return st.mode === 'flyplay' ? request('session.end') : null; });
     })
   };
 
   // ----------------------------------------------------------------- score
   var score = {
     submit: guard(function (value) {
-      if (typeof value !== 'number' || !isFinite(value)) throw FlyArcadeError('invalid', 'score must be a finite number');
+      if (typeof value !== 'number' || !isFinite(value)) throw FlyPlayError('invalid', 'score must be a finite number');
       value = Math.round(value);
-      if (st.mode === 'flyarcade') return request('score.submit', { value: value }).then(function (r) { st.best = r.best; return r; });
+      if (st.mode === 'flyplay') return request('score.submit', { value: value }).then(function (r) { st.best = r.best; return r; });
       var best = lsGet('best');
       var isBest = typeof best !== 'number' || value > best;
       if (isBest) lsSet('best', value);
@@ -275,23 +275,23 @@
 
   // ------------------------------------------------------------------ save
   function checkSlot(slot) {
-    if (typeof slot !== 'string' || !SLOT_RE.test(slot)) throw FlyArcadeError('invalid', 'slot must be 1-64 characters: letters, digits, "_", ".", "-"');
+    if (typeof slot !== 'string' || !SLOT_RE.test(slot)) throw FlyPlayError('invalid', 'slot must be 1-64 characters: letters, digits, "_", ".", "-"');
   }
-  function schemaNow() { return st.mode === 'flyarcade' ? st.platform.game.saveSchemaVersion : st.saveSchemaVersion; }
+  function schemaNow() { return st.mode === 'flyplay' ? st.platform.game.saveSchemaVersion : st.saveSchemaVersion; }
 
   var save = {
     set: guard(function (slot, data, options) {
       checkSlot(slot);
       var kind = (isObject(options) && options.kind) || 'manual';
-      if (!KINDS[kind]) throw FlyArcadeError('invalid', 'kind must be manual, auto or checkpoint');
+      if (!KINDS[kind]) throw FlyPlayError('invalid', 'kind must be manual, auto or checkpoint');
       var text;
-      try { text = JSON.stringify(data); } catch (e) { throw FlyArcadeError('invalid', 'save data must be JSON-serializable'); }
-      if (text === undefined) throw FlyArcadeError('invalid', 'save data must be JSON-serializable');
-      if (text.length > st.platform.limits.saveBytes) throw FlyArcadeError('too_large', 'save data exceeds ' + st.platform.limits.saveBytes + ' bytes');
-      if (st.mode === 'flyarcade') return request('save.set', { slot: slot, kind: kind, data: JSON.parse(text) });
+      try { text = JSON.stringify(data); } catch (e) { throw FlyPlayError('invalid', 'save data must be JSON-serializable'); }
+      if (text === undefined) throw FlyPlayError('invalid', 'save data must be JSON-serializable');
+      if (text.length > st.platform.limits.saveBytes) throw FlyPlayError('too_large', 'save data exceeds ' + st.platform.limits.saveBytes + ' bytes');
+      if (st.mode === 'flyplay') return request('save.set', { slot: slot, kind: kind, data: JSON.parse(text) });
       var idx = saveIndex();
       if (idx.indexOf(slot) < 0) {
-        if (idx.length >= st.platform.limits.saveSlots) throw FlyArcadeError('invalid', 'save slot limit reached');
+        if (idx.length >= st.platform.limits.saveSlots) throw FlyPlayError('invalid', 'save slot limit reached');
         idx.push(slot); lsSet('saves', idx);
       }
       var now = Date.now();
@@ -306,7 +306,7 @@
       checkSlot(slot);
       options = isObject(options) ? options : {};
       var unwrap = function (r) { return r ? (options.meta ? r : r.data) : null; };
-      if (st.mode === 'flyarcade') return request('save.get', { slot: slot, anyVersion: !!options.anyVersion }).then(unwrap);
+      if (st.mode === 'flyplay') return request('save.get', { slot: slot, anyVersion: !!options.anyVersion }).then(unwrap);
       var s = lsGet('save:' + slot);
       if (!s) return null;
       var compatible = s.schemaVersion === st.saveSchemaVersion;
@@ -314,7 +314,7 @@
       return unwrap({ slot: slot, data: s.data, kind: s.kind, schemaVersion: s.schemaVersion, gameVersion: '', compatible: compatible, updatedAt: s.updatedAt });
     }),
     list: guard(function () {
-      if (st.mode === 'flyarcade') return request('save.list');
+      if (st.mode === 'flyplay') return request('save.list');
       return saveIndex().map(function (slot) {
         var s = lsGet('save:' + slot) || {};
         return { slot: slot, kind: s.kind || 'manual', size: JSON.stringify(s.data === undefined ? null : s.data).length, schemaVersion: s.schemaVersion || 1,
@@ -323,7 +323,7 @@
     }),
     delete: guard(function (slot) {
       checkSlot(slot);
-      if (st.mode === 'flyarcade') return request('save.delete', { slot: slot });
+      if (st.mode === 'flyplay') return request('save.delete', { slot: slot });
       var idx = saveIndex(), i = idx.indexOf(slot);
       if (i >= 0) { idx.splice(i, 1); lsSet('saves', idx); }
       lsDel('save:' + slot);
@@ -334,7 +334,7 @@
     // null/undefined from getState skips that save (e.g. on a menu screen).
     autosave: function (slot, getState, options) {
       checkSlot(slot);
-      if (typeof getState !== 'function') throw FlyArcadeError('invalid', 'getState must be a function');
+      if (typeof getState !== 'function') throw FlyPlayError('invalid', 'getState must be a function');
       var interval = Math.max(2000, (isObject(options) && options.interval) || 15000);
       var last = null, busy = false;
       function run() {
@@ -359,8 +359,8 @@
   // ----------------------------------------------------------- achievements
   var achievement = {
     unlock: guard(function (id) {
-      if (typeof id !== 'string' || !ACH_RE.test(id)) throw FlyArcadeError('invalid', 'achievement id must be lowercase letters, digits, "_" or "-"');
-      if (st.mode === 'flyarcade') return request('achievement.unlock', { id: id });
+      if (typeof id !== 'string' || !ACH_RE.test(id)) throw FlyPlayError('invalid', 'achievement id must be lowercase letters, digits, "_" or "-"');
+      if (st.mode === 'flyplay') return request('achievement.unlock', { id: id });
       var list = lsGet('achievements');
       if (!Array.isArray(list)) list = [];
       var has = list.some(function (a) { return a.id === id; });
@@ -368,7 +368,7 @@
       return { id: id, title: id, new: !has };
     }),
     list: guard(function () {
-      if (st.mode === 'flyarcade') return request('achievement.list');
+      if (st.mode === 'flyplay') return request('achievement.list');
       var list = lsGet('achievements');
       return Array.isArray(list) ? list : [];
     })
@@ -473,7 +473,7 @@
     captureKeys: true,
     // get returns -1..1 for axis actions and 0 or 1 for button actions.
     get: function (action) {
-      if (ACTIONS.indexOf(action) < 0) throw FlyArcadeError('invalid', 'unknown action ' + action);
+      if (ACTIONS.indexOf(action) < 0) throw FlyPlayError('invalid', 'unknown action ' + action);
       pollPad();
       return value(action);
     },
@@ -493,16 +493,16 @@
     gamepadConnected: function () { pollPad(); return st.padConnected; },
     gamepadName: function () { return st.padConnected ? st.padName : ''; },
     setKeyboardMap: function (map) {
-      if (!isObject(map)) throw FlyArcadeError('invalid', 'map must be an object');
+      if (!isObject(map)) throw FlyPlayError('invalid', 'map must be an object');
       attachInput();
       Object.keys(map).forEach(function (a) {
-        if (ACTIONS.indexOf(a) < 0) throw FlyArcadeError('invalid', 'unknown action ' + a);
+        if (ACTIONS.indexOf(a) < 0) throw FlyPlayError('invalid', 'unknown action ' + a);
         var m = map[a];
         if (AXES[a]) {
-          if (!isObject(m) || !Array.isArray(m.neg) || !Array.isArray(m.pos)) throw FlyArcadeError('invalid', a + ' needs {neg: [...codes], pos: [...codes]}');
+          if (!isObject(m) || !Array.isArray(m.neg) || !Array.isArray(m.pos)) throw FlyPlayError('invalid', a + ' needs {neg: [...codes], pos: [...codes]}');
           st.keyMap[a] = { neg: m.neg.slice(), pos: m.pos.slice() };
         } else {
-          if (!Array.isArray(m)) throw FlyArcadeError('invalid', a + ' needs an array of key codes');
+          if (!Array.isArray(m)) throw FlyPlayError('invalid', a + ' needs an array of key codes');
           st.keyMap[a] = m.slice();
         }
       });
@@ -512,7 +512,7 @@
   // ------------------------------------------------------------- lifecycle
   var registered = { pause: false, audio: false };
   function register() {
-    if (st.mode === 'flyarcade') request('lifecycle.register', registered).catch(function () {});
+    if (st.mode === 'flyplay') request('lifecycle.register', registered).catch(function () {});
   }
   function setPaused(p) {
     if (st.paused === p) return;
@@ -532,13 +532,13 @@
   // Handlers added before init() are announced by init() itself once connected.
   function afterInit(fn) { if (st.mode !== 'none') fn(); }
 
-  var FlyArcade = {
+  var FlyPlay = {
     VERSION: VERSION,
     PROTOCOL: PROTOCOL,
     init: init,
-    // 'none' before init, then 'flyarcade' or 'standalone'.
+    // 'none' before init, then 'flyplay' or 'standalone'.
     mode: function () { return st.mode; },
-    isEmbedded: function () { return st.mode === 'flyarcade'; },
+    isEmbedded: function () { return st.mode === 'flyplay'; },
     platform: function () { return st.platform; },
     session: session,
     score: score,
@@ -548,9 +548,9 @@
     lifecycle: lifecycle,
     audio: audio,
     on: on,
-    Error: FlyArcadeError
+    Error: FlyPlayError
   };
 
-  if (typeof module === 'object' && module.exports) module.exports = FlyArcade;
-  root.FlyArcade = FlyArcade;
+  if (typeof module === 'object' && module.exports) module.exports = FlyPlay;
+  root.FlyPlay = FlyPlay;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

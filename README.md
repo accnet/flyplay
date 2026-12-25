@@ -1,4 +1,4 @@
-# FlyArcade
+# FlyPlay
 
 **Máy chơi game cá nhân tự host.** Bạn đưa các game HTML do mình tạo (hoặc tạo
 bằng AI) vào máy của mình, rồi chơi trên trình duyệt bằng bàn phím hoặc tay cầm.
@@ -24,8 +24,8 @@ Giao diện và tài liệu kỹ thuật bằng tiếng Anh. Tài liệu chi ti�
 ### Cách 1 — File chạy (Windows / Linux / macOS)
 
 1. Lấy file phù hợp trong `dist/` (tự build bằng `sh scripts/build.sh`, cần Go 1.26+):
-   `flyarcade-1.0.0-windows-amd64.exe`, `…-linux-amd64`, `…-linux-arm64` (Raspberry Pi 4/5, NAS ARM), `…-darwin-arm64`.
-2. Đặt file vào một thư mục riêng và chạy nó (Windows: nhấp đúp; Linux/macOS: `./flyarcade-…`).
+   `flyplay-1.0.0-windows-amd64.exe`, `…-linux-amd64`, `…-linux-arm64` (Raspberry Pi 4/5, NAS ARM), `…-darwin-arm64`.
+2. Đặt file vào một thư mục riêng và chạy nó (Windows: nhấp đúp; Linux/macOS: `./flyplay-…`).
 3. Mở trình duyệt tại **http://localhost:8484** và tạo mật khẩu chủ máy.
 
 Dữ liệu nằm trong thư mục `data/` cạnh file chạy. Dừng bằng `Ctrl+C`.
@@ -34,12 +34,12 @@ Dữ liệu nằm trong thư mục `data/` cạnh file chạy. Dừng bằng `Ct
 
 ```sh
 docker compose up -d
-docker compose logs flyarcade     # xem "Setup code" cho lần chạy đầu
+docker compose logs flyplay     # xem "Setup code" cho lần chạy đầu
 ```
 
 Mở **http://localhost:8484**. Vì trình duyệt kết nối vào container từ bên ngoài,
 lần đầu bạn cần nhập *Setup code* in trong log. Dữ liệu nằm trong volume
-`flyarcade-data`. Container chạy bằng user không phải root, hệ thống file chỉ đọc.
+`flyplay-data`. Container chạy bằng user không phải root, hệ thống file chỉ đọc.
 
 ### Thử ngay với game mẫu
 
@@ -53,26 +53,26 @@ Vào **+ Add Game**, kéo thả `dist/examples/gridline-bastion.zip`.
 
 ## Cấu hình
 
-Tạo file `flyarcade.env` cạnh file chạy (hoặc `.env` cạnh `compose.yaml`) dựa trên
+Tạo file `flyplay.env` cạnh file chạy (hoặc `.env` cạnh `compose.yaml`) dựa trên
 [`.env.example`](.env.example). Mọi dòng đều tùy chọn.
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
-| `FLYARCADE_BIND` | `127.0.0.1` | Địa chỉ lắng nghe. Mặc định chỉ máy này truy cập được. |
-| `FLYARCADE_PORT` | `8484` | Cổng giao diện. |
-| `FLYARCADE_GAME_PORT` | `8485` | Cổng riêng để phục vụ file game (cách ly). Phải khác cổng trên. |
-| `FLYARCADE_DATA_DIR` | `./data` | Nơi lưu dữ liệu. |
-| `FLYARCADE_PUBLIC_URL`, `FLYARCADE_GAME_PUBLIC_URL` | trống | Địa chỉ công khai khi đặt sau reverse proxy. |
-| `FLYARCADE_TRUST_PROXY` | `false` | Chỉ bật khi có reverse proxy của bạn đứng trước. |
-| `FLYARCADE_MAX_UPLOAD_MB` / `_MAX_GAME_MB` / `_MAX_LIBRARY_MB` / `_MAX_FILES` / `_MAX_SAVE_KB` | 256 / 512 / 20480 / 5000 / 1024 | Giới hạn. |
+| `FLYPLAY_BIND` | `127.0.0.1` | Địa chỉ lắng nghe. Mặc định chỉ máy này truy cập được. |
+| `FLYPLAY_PORT` | `8484` | Cổng giao diện. |
+| `FLYPLAY_GAME_PORT` | `8485` | Cổng riêng để phục vụ file game (cách ly). Phải khác cổng trên. |
+| `FLYPLAY_DATA_DIR` | `./data` | Nơi lưu dữ liệu. |
+| `FLYPLAY_PUBLIC_URL`, `FLYPLAY_GAME_PUBLIC_URL` | trống | Địa chỉ công khai khi đặt sau reverse proxy. |
+| `FLYPLAY_TRUST_PROXY` | `false` | Chỉ bật khi có reverse proxy của bạn đứng trước. |
+| `FLYPLAY_MAX_UPLOAD_MB` / `_MAX_GAME_MB` / `_MAX_LIBRARY_MB` / `_MAX_FILES` / `_MAX_SAVE_KB` | 256 / 512 / 20480 / 5000 / 1024 | Giới hạn. |
 
 Không có biến nào để đặt mật khẩu: mật khẩu được tạo trên trình duyệt ở lần
 chạy đầu và chỉ lưu dạng băm.
 
 ### Cho thiết bị khác trong mạng nhà (LAN) truy cập
 
-- File chạy: đặt `FLYARCADE_BIND=0.0.0.0`.
-- Docker: đặt `FLYARCADE_LISTEN=0.0.0.0` trong `.env`.
+- File chạy: đặt `FLYPLAY_BIND=0.0.0.0`.
+- Docker: đặt `FLYPLAY_LISTEN=0.0.0.0` trong `.env`.
 
 Sau đó mở `http://<IP-của-máy>:8484` từ điện thoại/TV. Mở cả **hai** cổng
 (8484 và 8485) trên tường lửa của máy. Kết nối LAN là HTTP không mã hóa: chỉ
@@ -82,7 +82,7 @@ dùng trong mạng bạn tin tưởng.
 
 Router gia đình dùng NAT nên bạn bè ngoài mạng **không** tự vào được. Các cách, từ an toàn đến rủi ro:
 
-1. **VPN riêng** (WireGuard, Tailscale…): khuyến nghị. FlyArcade không cần lộ ra Internet.
+1. **VPN riêng** (WireGuard, Tailscale…): khuyến nghị. FlyPlay không cần lộ ra Internet.
 2. **Reverse proxy có HTTPS** với **hai tên miền** (một cho giao diện, một cho game), ví dụ với Caddy:
 
    ```
@@ -91,12 +91,12 @@ Router gia đình dùng NAT nên bạn bè ngoài mạng **không** tự vào đ
    ```
 
    ```
-   FLYARCADE_PUBLIC_URL=https://arcade.example.com
-   FLYARCADE_GAME_PUBLIC_URL=https://play.example.com
-   FLYARCADE_TRUST_PROXY=true
+   FLYPLAY_PUBLIC_URL=https://arcade.example.com
+   FLYPLAY_GAME_PUBLIC_URL=https://play.example.com
+   FLYPLAY_TRUST_PROXY=true
    ```
 
-   Giữ `FLYARCADE_BIND=127.0.0.1` để chỉ proxy nói chuyện được với FlyArcade.
+   Giữ `FLYPLAY_BIND=127.0.0.1` để chỉ proxy nói chuyện được với FlyPlay.
 3. **Mở cổng trực tiếp (port forwarding) không HTTPS: không nên.** Mật khẩu và mã mời sẽ đi qua mạng ở dạng đọc được.
 
 ---
@@ -115,11 +115,11 @@ Router gia đình dùng NAT nên bạn bè ngoài mạng **không** tự vào đ
 | Sao lưu | **Settings → Backup & Restore** → Create backup → tải file `.zip` về nơi an toàn |
 | Tạo game bằng AI | **Settings → Developer & SDK** → *Copy AI prompt*, dán vào công cụ AI, nhập file kết quả |
 
-**Quên mật khẩu:** dừng FlyArcade rồi chạy `flyarcade -reset-password`
-(Docker: `docker compose run --rm -i flyarcade -reset-password`).
+**Quên mật khẩu:** dừng FlyPlay rồi chạy `flyplay -reset-password`
+(Docker: `docker compose run --rm -i flyplay -reset-password`).
 
 **Nâng cấp:** dừng, thay file chạy (hoặc image), chạy lại. Trước khi nâng cấu
-trúc dữ liệu, FlyArcade tự lưu một bản sao database vào `data/backups/`.
+trúc dữ liệu, FlyPlay tự lưu một bản sao database vào `data/backups/`.
 
 ---
 
@@ -141,7 +141,7 @@ trúc dữ liệu, FlyArcade tự lưu một bản sao database vào `data/backu
 ## Phát triển
 
 ```sh
-go run ./cmd/flyarcade          # chạy từ mã nguồn
+go run ./cmd/flyplay          # chạy từ mã nguồn
 sh scripts/test.sh              # vet + test Go + test SDK + E2E trình duyệt (cần Node.js & Playwright)
 sh scripts/build.sh             # build các nền tảng vào dist/
 ```

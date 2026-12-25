@@ -1,6 +1,6 @@
 # Architecture
 
-FlyArcade is one Go program with everything embedded (templates, CSS, JS,
+FlyPlay is one Go program with everything embedded (templates, CSS, JS,
 SDK, migrations). At run time it needs only a writable data directory.
 
 ```
@@ -27,19 +27,19 @@ SDK, migrations). At run time it needs only a writable data directory.
                 │             │  play, invites, backup
                 └──┬───────┬──┘
         SQLite (WAL)       filesystem
-        flyarcade.db       games/<id>/<version>/…, covers/, staging/, backups/
+        flyplay.db       games/<id>/<version>/…, covers/, staging/, backups/
 ```
 
 ## Source layout
 
 | Path | Contents |
 |---|---|
-| `cmd/flyarcade` | Entry point: configuration, two HTTP servers, background sweeper, graceful shutdown. |
+| `cmd/flyplay` | Entry point: configuration, two HTTP servers, background sweeper, graceful shutdown. |
 | `internal/app` | All business rules and data access. No HTTP types. Tested directly. |
 | `internal/httpd` | Routing, middleware (security headers, CSRF, auth), handlers, template rendering, game file server. |
 | `migrations/` | Numbered SQL files, applied in order; `PRAGMA user_version` records the level. |
 | `web/templates`, `web/static` | Server-rendered pages, the design system CSS, launcher scripts, vendored HTMX. |
-| `sdk/` | `flyarcade.js`, `game.schema.json`, the starter template, SDK tests. |
+| `sdk/` | `flyplay.js`, `game.schema.json`, the starter template, SDK tests. |
 | `examples/` | The demo game and import fixtures (including a hostile one). |
 | `e2e/` | Playwright browser suite. |
 
@@ -47,7 +47,7 @@ SDK, migrations). At run time it needs only a writable data directory.
 
 ```
 data/
-├── flyarcade.db (+ -wal, -shm)   all metadata and progress (0600)
+├── flyplay.db (+ -wal, -shm)   all metadata and progress (0600)
 ├── games/<gameId>/<versionId>/   installed files, immutable after install
 ├── covers/                       owner-uploaded and manifest covers
 ├── staging/                      uploads being analysed (cleaned automatically)
@@ -81,7 +81,7 @@ SQLite through `modernc.org/sqlite` (pure Go, so the binary is static and
 cross-compiles). WAL mode, `busy_timeout`, foreign keys on, write transactions
 start `IMMEDIATE`. Flexible data (manifest, features, save payloads) is stored
 as JSON text. Before a migration runs on an existing database, a snapshot is
-written to `backups/`. A database from a newer FlyArcade is refused rather than
+written to `backups/`. A database from a newer FlyPlay is refused rather than
 opened.
 
 ## Concurrency and shutdown

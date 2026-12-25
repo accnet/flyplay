@@ -17,8 +17,8 @@ import (
 	"strings"
 	"time"
 
-	"flyarcade"
-	"flyarcade/internal/app"
+	"flyplay"
+	"flyplay/internal/app"
 )
 
 type Server struct {
@@ -34,12 +34,12 @@ type ctxKey int
 
 const sessKey ctxKey = 1
 
-const cookieName = "fa_session"
+const cookieName = "fp_session"
 
 func New(a *app.App) (*Server, error) {
 	s := &Server{app: a, cfg: a.Cfg, log: a.Log}
 	var err error
-	if s.static, err = fs.Sub(flyarcade.Assets, "web/static"); err != nil {
+	if s.static, err = fs.Sub(flyplay.Assets, "web/static"); err != nil {
 		return nil, err
 	}
 	shim, err := fs.ReadFile(s.static, "js/compat-shim.js")
@@ -200,7 +200,7 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 	msg := s.publicMessage(r, err)
 	if r.Header.Get("HX-Request") != "" {
 		w.Header().Set("HX-Reswap", "none")
-		w.Header().Set("HX-Trigger", `{"fa-toast":`+strconv.Quote(msg)+`}`)
+		w.Header().Set("HX-Trigger", `{"fp-toast":`+strconv.Quote(msg)+`}`)
 		w.WriteHeader(code)
 		return
 	}
@@ -214,7 +214,7 @@ func (s *Server) back(w http.ResponseWriter, r *http.Request, to, flash string, 
 		flash = "!" + s.publicMessage(r, err)
 	}
 	if flash != "" {
-		http.SetCookie(w, &http.Cookie{Name: "fa_flash", Value: url.QueryEscape(flash), Path: "/", MaxAge: 30, HttpOnly: true, SameSite: http.SameSiteLaxMode})
+		http.SetCookie(w, &http.Cookie{Name: "fp_flash", Value: url.QueryEscape(flash), Path: "/", MaxAge: 30, HttpOnly: true, SameSite: http.SameSiteLaxMode})
 	}
 	if r.Header.Get("HX-Request") != "" {
 		w.Header().Set("HX-Redirect", to)
@@ -449,7 +449,7 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 503, map[string]any{"status": "error"})
 		return
 	}
-	writeJSON(w, 200, map[string]any{"status": "ok", "version": flyarcade.Version})
+	writeJSON(w, 200, map[string]any{"status": "ok", "version": flyplay.Version})
 }
 
 func formInt(r *http.Request, key string, def int) int {

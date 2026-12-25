@@ -1,4 +1,4 @@
-# FlyArcade — Phân tích, phản biện và kế hoạch triển khai
+# FlyPlay — Phân tích, phản biện và kế hoạch triển khai
 
 Tài liệu này ghi lại (1) hiện trạng repository lúc bắt đầu, (2) phản biện các
 quyết định kỹ thuật trong đề bài, (3) kế hoạch theo phase và trạng thái thực tế.
@@ -7,11 +7,11 @@ quyết định kỹ thuật trong đề bài, (3) kế hoạch theo phase và t
 
 | Hạng mục | Kết quả kiểm tra |
 |---|---|
-| Mã nguồn có sẵn | Không có. Workspace trống → dự án tạo mới hoàn toàn trong `flyarcade/`. |
+| Mã nguồn có sẵn | Không có. Workspace trống → dự án tạo mới hoàn toàn trong `flyplay/`. |
 | FlyUI | Không có package, mã nguồn hay tài liệu → **không dùng**, không giả định component nào (ADR 0002). |
 | IRON SECTOR '84 | Không có mã nguồn → viết game mẫu gốc *Gridline Bastion* (ADR 0010). |
 | Công cụ | Go, Node.js (chỉ để test), Chromium + Playwright, Docker. |
-| Dự án khác | Không có; không đụng tới gì ngoài `flyarcade/`. |
+| Dự án khác | Không có; không đụng tới gì ngoài `flyplay/`. |
 
 ## 2. Phản biện đề bài
 
@@ -34,7 +34,7 @@ Cách ly mạnh nhất là mỗi game một subdomain, nhưng cần wildcard DNS
 Đã đo bằng trình duyệt thật (E2E bước 6): ES modules, `fetch`, `import()` động, WebAssembly, ảnh, blob worker **chạy được** nếu máy chủ game trả `Access-Control-Allow-Origin: *` (an toàn vì không có cookie, token mới là khóa). `localStorage`/cookie **ném lỗi** → phải có lớp giả lập cho game không dùng SDK (ADR 0007). IndexedDB, service worker, `new Worker('file.js')` **không chạy** — nêu rõ trong tài liệu, chưa giải quyết ở V1.
 
 **(c) "Chặn mạng mặc định" đối đầu với "game AI sinh ra hay dùng CDN".**
-CSP chặn mọi host ngoài. Khi import, FlyArcade liệt kê các host mà package tham chiếu; chủ máy hoặc đóng gói lại file, hoặc bật *Allow external network* cho riêng game đó. Đây là công tắc bật/tắt (thêm `https:`), chưa phải allow-list theo host — đưa vào V1.1. Cần nói thẳng: khi bật, game có thể gửi dữ liệu của chính nó ra ngoài.
+CSP chặn mọi host ngoài. Khi import, FlyPlay liệt kê các host mà package tham chiếu; chủ máy hoặc đóng gói lại file, hoặc bật *Allow external network* cho riêng game đó. Đây là công tắc bật/tắt (thêm `https:`), chưa phải allow-list theo host — đưa vào V1.1. Cần nói thẳng: khi bật, game có thể gửi dữ liệu của chính nó ra ngoài.
 
 **(d) "Không truyền token vào game" đối đầu với "game gọi REST".**
 Nếu game tự gọi REST thì phải có token trong mã không tin cậy. Vì vậy game **không** gọi REST: SDK chỉ nói chuyện với trang launcher qua `MessagePort`; launcher kiểm tra, giới hạn tần suất rồi mới gọi máy chủ bằng phiên của chính nó; máy chủ kiểm tra lại và tự suy ra game + người chơi từ phiên chơi (ADR 0006).

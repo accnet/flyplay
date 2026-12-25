@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"flyarcade/internal/app"
+	"flyplay/internal/app"
 )
 
 type env struct {
@@ -282,7 +282,7 @@ func TestAnonymousSeesNothing(t *testing.T) {
 	e.owner()
 	gid := e.install("Secret Game", map[string]string{"index.html": page})
 	gets := []string{"/", "/library/grid", "/add", "/games/" + gid, "/games/" + gid + "/export", "/history", "/invitations", "/settings/general",
-		"/settings/backup", "/dev/sdk/flyarcade.js", "/dev/template.zip", "/play/" + gid, "/media/cover/" + gid, "/guest", "/api/controllers"}
+		"/settings/backup", "/dev/sdk/flyplay.js", "/dev/template.zip", "/play/" + gid, "/media/cover/" + gid, "/guest", "/api/controllers"}
 	for _, p := range gets {
 		w := e.do(e.app, req{path: p})
 		if w.Code == 200 || strings.Contains(w.Body.String(), "Secret Game") {
@@ -335,8 +335,8 @@ func TestGuestCannotReachOwnerSurface(t *testing.T) {
 	// Owner-only pages and data, addressed directly.
 	ownerGets := []string{"/library/grid", "/library/grid?q=Private", "/add", "/games/" + shared, "/games/" + private, "/games/" + shared + "/export",
 		"/history", "/invitations", "/settings", "/settings/general", "/settings/profiles", "/settings/storage", "/settings/network", "/settings/backup",
-		"/settings/developer", "/dev/sdk/flyarcade.js", "/dev/template.zip", "/dev/game.schema.json", "/dev/docs/sdk", "/import/anything",
-		"/settings/backup/flyarcade-backup-20200101-000000.zip/download"}
+		"/settings/developer", "/dev/sdk/flyplay.js", "/dev/template.zip", "/dev/game.schema.json", "/dev/docs/sdk", "/import/anything",
+		"/settings/backup/flyplay-backup-20200101-000000.zip/download"}
 	for _, p := range ownerGets {
 		w := e.as(g, req{path: p})
 		if w.Code != 403 || strings.Contains(w.Body.String(), "Private Game") {
@@ -461,7 +461,7 @@ func TestGameOrigin(t *testing.T) {
 		t.Errorf("game CSP too permissive: %s", csp)
 	}
 	body := w.Body.String()
-	if !strings.Contains(body, "__flyarcade") && !strings.Contains(body, "localStorage") {
+	if !strings.Contains(body, "__flyplay") && !strings.Contains(body, "localStorage") {
 		t.Error("compatibility shim not injected")
 	}
 	if strings.Index(body, "<script") > strings.Index(body, `src="game.js"`) {
@@ -491,9 +491,9 @@ func TestGameOrigin(t *testing.T) {
 	}
 
 	g, _ := e.a.GetGame(other, "")
-	escapes := []string{base + "../../flyarcade.db", base + "..%2f..%2fflyarcade.db", base + "%2e%2e/%2e%2e/flyarcade.db", base + "..\\..\\flyarcade.db",
+	escapes := []string{base + "../../flyplay.db", base + "..%2f..%2fflyplay.db", base + "%2e%2e/%2e%2e/flyplay.db", base + "..\\..\\flyplay.db",
 		base + "../" + g.CurrentVersionID + "/secret.txt", base + "../../" + other + "/" + g.CurrentVersionID + "/secret.txt", base + "secret.txt",
-		"/g/" + other + "/index.html", "/g/" + gid + "/index.html", "/g//index.html", "/flyarcade.db", "/", "/api/play/start", "/settings/general"}
+		"/g/" + other + "/index.html", "/g/" + gid + "/index.html", "/g//index.html", "/flyplay.db", "/", "/api/play/start", "/settings/general"}
 	for _, p := range escapes {
 		r := httptest.NewRequest("GET", "http://127.0.0.1:8485/", nil)
 		r.URL.Opaque = p // keep the raw path exactly as an attacker would send it

@@ -241,7 +241,7 @@ func (a *App) ChangePassword(s *Session, current, next string) error {
 // line, i.e. by someone who already controls the data directory.
 func (a *App) ResetOwnerPassword(next string) error {
 	if !a.SetupDone() {
-		return Invalid("no owner account exists yet; open FlyArcade in a browser to create it")
+		return Invalid("no owner account exists yet; open FlyPlay in a browser to create it")
 	}
 	if utf8.RuneCountInString(next) < 8 {
 		return Invalid("password must be at least 8 characters")

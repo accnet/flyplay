@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "flyarcade:game-manifest:1",
-  "title": "FlyArcade game manifest (game.json)",
+  "$id": "flyplay:game-manifest:1",
+  "title": "FlyPlay game manifest (game.json)",
   "type": "object",
   "required": ["schemaVersion", "id", "title", "version", "entry"],
   "additionalProperties": true,
@@ -18,7 +18,7 @@
     "genres": { "type": "array", "maxItems": 12, "items": { "type": "string", "maxLength": 32 } },
     "tags": { "type": "array", "maxItems": 12, "items": { "type": "string", "maxLength": 32 } },
     "orientation": { "enum": ["landscape", "portrait", "any"] },
-    "sdkVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Version of sdk/flyarcade.js bundled with the game." },
+    "sdkVersion": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Version of sdk/flyplay.js bundled with the game." },
     "saveSchemaVersion": { "type": "integer", "minimum": 1, "description": "Increase when saves written by older versions can no longer be loaded." },
     "features": {
       "type": "object",

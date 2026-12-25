@@ -1,13 +1,13 @@
-/* FlyArcade compatibility bootstrap. Injected before any game script.
+/* FlyPlay compatibility bootstrap. Injected before any game script.
    The game runs in a sandboxed, opaque origin where localStorage,
    sessionStorage and document.cookie throw. Many games use them for high
    scores, so this provides an in-memory replacement. When the game runs
-   inside FlyArcade, localStorage contents are persisted per player by the
-   launcher (seeded from window.__FLYARCADE_BOOT__ on load). */
+   inside FlyPlay, localStorage contents are persisted per player by the
+   launcher (seeded from window.__FLYPLAY_BOOT__ on load). */
 (function () {
   'use strict';
-  var boot = window.__FLYARCADE_BOOT__ || {};
-  try { delete window.__FLYARCADE_BOOT__; } catch (e) { window.__FLYARCADE_BOOT__ = undefined; }
+  var boot = window.__FLYPLAY_BOOT__ || {};
+  try { delete window.__FLYPLAY_BOOT__; } catch (e) { window.__FLYPLAY_BOOT__ = undefined; }
   var embedded = false;
   try { embedded = window.parent !== window; } catch (e) { embedded = true; }
 
@@ -44,7 +44,7 @@
     if (!embedded || !latest) return;
     var copy = {};
     Object.keys(latest).forEach(function (k) { copy[k] = latest[k]; });
-    try { window.parent.postMessage({ flyarcadeCompat: 'storage', data: copy }, '*'); } catch (e) { /* ignore */ }
+    try { window.parent.postMessage({ flyplayCompat: 'storage', data: copy }, '*'); } catch (e) { /* ignore */ }
   }
   function changed(data) {
     latest = data;

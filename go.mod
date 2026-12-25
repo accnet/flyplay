@@ -1,4 +1,4 @@
-module flyarcade
+module flyplay
 
 go 1.26.0
 

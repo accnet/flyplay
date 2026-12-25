@@ -1,5 +1,5 @@
 // Game player host. Creates the sandboxed game frame and bridges the
-// FlyArcade SDK protocol to the launcher API. The game is untrusted: every
+// FlyPlay SDK protocol to the launcher API. The game is untrusted: every
 // message is validated here and again on the server, and the game never
 // receives cookies, tokens or internal ids.
 (function () {
@@ -111,9 +111,9 @@
     if (!S || S.closed || e.source !== S.frame.contentWindow) return; // only the game frame
     var d = e.data;
     if (!d || typeof d !== 'object') return;
-    if (d.flyarcade === 'hello') {
+    if (d.flyplay === 'hello') {
       if (d.protocol !== PROTOCOL) {
-        S.frame.contentWindow.postMessage({ flyarcade: 'reject', protocol: PROTOCOL, reason: 'unsupported_protocol' }, '*');
+        S.frame.contentWindow.postMessage({ flyplay: 'reject', protocol: PROTOCOL, reason: 'unsupported_protocol' }, '*');
         return;
       }
       if (S.port) { try { S.port.close(); } catch (err) { /* ignore */ } }
@@ -123,8 +123,8 @@
       S.observed.init = 1;
       S.lastInput = '';
       // The welcome carries no secrets; the transferred port is the channel.
-      S.frame.contentWindow.postMessage({ flyarcade: 'welcome', protocol: PROTOCOL, platform: S.platform }, '*', [ch.port2]);
-    } else if (d.flyarcadeCompat === 'storage') {
+      S.frame.contentWindow.postMessage({ flyplay: 'welcome', protocol: PROTOCOL, platform: S.platform }, '*', [ch.port2]);
+    } else if (d.flyplayCompat === 'storage') {
       queueStorage(d.data);
     }
   });
@@ -216,7 +216,7 @@
       // Tell the player once instead of losing progress silently.
       if (S !== mine || mine.storageWarned || err.code !== 'too_large') return;
       mine.storageWarned = true;
-      toast('This game stores more data than FlyArcade keeps per game. Progress made from now on may not be kept.', true);
+      toast('This game stores more data than FlyPlay keeps per game. Progress made from now on may not be kept.', true);
     });
   }
 

@@ -1,4 +1,4 @@
-// Command flyarcade runs the FlyArcade personal game console server.
+// Command flyplay runs the FlyPlay personal game console server.
 package main
 
 import (
@@ -17,27 +17,27 @@ import (
 	"syscall"
 	"time"
 
-	"flyarcade"
-	"flyarcade/internal/app"
-	"flyarcade/internal/httpd"
+	"flyplay"
+	"flyplay/internal/app"
+	"flyplay/internal/httpd"
 )
 
 func main() {
-	envFile := flag.String("env", "", "path to an env file with FLYARCADE_* settings (default: ./flyarcade.env if present)")
+	envFile := flag.String("env", "", "path to an env file with FLYPLAY_* settings (default: ./flyplay.env if present)")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	healthcheck := flag.Bool("healthcheck", false, "query the local health endpoint and exit (for container health checks)")
 	resetPw := flag.Bool("reset-password", false, "set a new owner password (reads it from standard input) and exit; stop the server first")
 	flag.Parse()
 	if *showVersion {
-		fmt.Println("flyarcade", flyarcade.Version)
+		fmt.Println("flyplay", flyplay.Version)
 		return
 	}
 	if *envFile != "" {
 		if err := app.LoadEnvFile(*envFile); err != nil {
 			fatal("env file: %v", err)
 		}
-	} else if _, err := os.Stat("flyarcade.env"); err == nil {
-		app.LoadEnvFile("flyarcade.env")
+	} else if _, err := os.Stat("flyplay.env"); err == nil {
+		app.LoadEnvFile("flyplay.env")
 	}
 	cfg, err := app.ConfigFromEnv()
 	if err != nil {
@@ -98,7 +98,7 @@ func main() {
 	if url == "" {
 		url = "http://" + net.JoinHostPort(host, strconv.Itoa(cfg.Port))
 	}
-	fmt.Fprintf(os.Stderr, "\n  FlyArcade %s is running\n  Open:        %s\n  Game origin: port %d\n  Data:        %s\n", flyarcade.Version, url, cfg.GamePort, a.Cfg.DataDir)
+	fmt.Fprintf(os.Stderr, "\n  FlyPlay %s is running\n  Open:        %s\n  Game origin: port %d\n  Data:        %s\n", flyplay.Version, url, cfg.GamePort, a.Cfg.DataDir)
 	if !a.SetupDone() {
 		fmt.Fprintf(os.Stderr, "\n  First run: open the address above to create the owner account.\n  Setup code (needed only when setting up from another device): %s\n", a.SetupToken())
 	}
@@ -145,6 +145,6 @@ func main() {
 }
 
 func fatal(format string, args ...any) {
-	fmt.Fprintf(os.Stderr, "flyarcade: "+format+"\n", args...)
+	fmt.Fprintf(os.Stderr, "flyplay: "+format+"\n", args...)
 	os.Exit(1)
 }

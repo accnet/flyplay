@@ -1,60 +1,60 @@
-# FlyArcade SDK
+# FlyPlay SDK
 
 SDK version: `1.0.0` · Protocol version: `1`
 
-`sdk/flyarcade.js` is one plain JavaScript file with no dependencies. A game that
+`sdk/flyplay.js` is one plain JavaScript file with no dependencies. A game that
 uses it gets scores, saves, achievements, controller input and pause handling
-inside FlyArcade, and **keeps working when opened directly in a browser**
+inside FlyPlay, and **keeps working when opened directly in a browser**
 (standalone mode), where the same API is backed by the browser's local storage.
 
-The SDK is optional. A game without it still runs in FlyArcade
+The SDK is optional. A game without it still runs in FlyPlay
 (Compatibility Mode); it just has no scores, managed saves or achievements.
 
 ## Quick start
 
 ```html
-<script src="sdk/flyarcade.js"></script>
+<script src="sdk/flyplay.js"></script>
 <script>
 (async function () {
-  const platform = await FlyArcade.init({ gameId: 'my-game', saveSchemaVersion: 1 });
+  const platform = await FlyPlay.init({ gameId: 'my-game', saveSchemaVersion: 1 });
 
   let state = { level: 1, score: 0 };
   if (platform.launch.mode === 'continue') {
-    state = (await FlyArcade.save.get(platform.launch.slot)) || state;
+    state = (await FlyPlay.save.get(platform.launch.slot)) || state;
   }
 
-  FlyArcade.lifecycle.onPause(() => stopLoop());
-  FlyArcade.lifecycle.onResume(() => startLoop());
-  FlyArcade.save.autosave('auto', () => state);
+  FlyPlay.lifecycle.onPause(() => stopLoop());
+  FlyPlay.lifecycle.onResume(() => startLoop());
+  FlyPlay.save.autosave('auto', () => state);
 
-  await FlyArcade.session.ready();   // hides the launcher's loading screen
+  await FlyPlay.session.ready();   // hides the launcher's loading screen
   startLoop();
 })();
 </script>
 ```
 
-Bundle the SDK file inside the game package (for example `sdk/flyarcade.js`)
+Bundle the SDK file inside the game package (for example `sdk/flyplay.js`)
 and load it with a relative path. Never load it from a network address.
 
 ## Rules that matter
 
-1. Call `await FlyArcade.init()` once, before any other call.
+1. Call `await FlyPlay.init()` once, before any other call.
 2. Every asynchronous call returns a Promise and can reject. Handle rejections;
    never let a failed save crash the game.
 3. Do not write a save every frame. Use `save.autosave`, or save at checkpoints
    and menus. The launcher rate-limits calls (about 30 per second).
 4. Save data must be plain JSON (objects, arrays, strings, numbers, booleans, null).
-5. Read input through `FlyArcade.input` so the same code works with keyboard and gamepad.
-6. The game must not depend on FlyArcade being present: everything below works standalone.
+5. Read input through `FlyPlay.input` so the same code works with keyboard and gamepad.
+6. The game must not depend on FlyPlay being present: everything below works standalone.
 
 ## API reference
 
-### `FlyArcade.init(options?) → Promise<Platform>`
+### `FlyPlay.init(options?) → Promise<Platform>`
 
 | Option | Default | Meaning |
 |---|---|---|
 | `gameId` | derived from the page path | Namespace for standalone storage. Use the manifest `id`. |
-| `saveSchemaVersion` | `1` | Standalone only; inside FlyArcade the manifest value is used. Keep both equal. |
+| `saveSchemaVersion` | `1` | Standalone only; inside FlyPlay the manifest value is used. Keep both equal. |
 | `connectTimeout` | `1200` ms | How long to wait for the launcher before going standalone. |
 | `requestTimeout` | `8000` ms | Timeout of each request to the launcher. |
 
@@ -62,7 +62,7 @@ Calling `init` again returns the same Promise. The resolved `Platform`:
 
 ```js
 {
-  mode: 'flyarcade' | 'standalone',
+  mode: 'flyplay' | 'standalone',
   sdkVersion: '1.0.0', protocol: 1,
   host:   { name, version },
   player: { name, guest },            // display name only, no account data
@@ -75,23 +75,23 @@ Calling `init` again returns the same Promise. The resolved `Platform`:
 
 `launch.mode === 'continue'` means the player chose *Continue*; load `launch.slot`.
 
-Also available: `FlyArcade.mode()` (`'none'`, `'flyarcade'`, `'standalone'`),
-`FlyArcade.isEmbedded()`, `FlyArcade.platform()`, `FlyArcade.VERSION`, `FlyArcade.PROTOCOL`.
+Also available: `FlyPlay.mode()` (`'none'`, `'flyplay'`, `'standalone'`),
+`FlyPlay.isEmbedded()`, `FlyPlay.platform()`, `FlyPlay.VERSION`, `FlyPlay.PROTOCOL`.
 
 ### Session
 
 | Call | Purpose |
 |---|---|
-| `FlyArcade.session.ready()` | The game finished loading. The launcher removes its loading screen. |
-| `FlyArcade.session.start()` | A run began (optional marker). |
-| `FlyArcade.session.end({ score? })` | A run ended. Submits `score` when given. |
+| `FlyPlay.session.ready()` | The game finished loading. The launcher removes its loading screen. |
+| `FlyPlay.session.start()` | A run began (optional marker). |
+| `FlyPlay.session.end({ score? })` | A run ended. Submits `score` when given. |
 
 Play time is measured by the launcher, not by the game.
 
 ### Score
 
-- `FlyArcade.score.submit(value) → Promise<{ value, best, isBest }>` — `value` must be a finite number; it is rounded to an integer.
-- `FlyArcade.score.best() → number | null` — best score known so far in this session.
+- `FlyPlay.score.submit(value) → Promise<{ value, best, isBest }>` — `value` must be a finite number; it is rounded to an integer.
+- `FlyPlay.score.best() → number | null` — best score known so far in this session.
 
 ### Save
 
@@ -116,14 +116,14 @@ by the launcher but `save.get` returns `null` for them unless `anyVersion` is se
 so a game can migrate them:
 
 ```js
-const old = await FlyArcade.save.get('checkpoint', { anyVersion: true, meta: true });
-if (old && !old.compatible) await FlyArcade.save.set('checkpoint', migrate(old.data, old.schemaVersion));
+const old = await FlyPlay.save.get('checkpoint', { anyVersion: true, meta: true });
+if (old && !old.compatible) await FlyPlay.save.set('checkpoint', migrate(old.data, old.schemaVersion));
 ```
 
 ### Achievements
 
-- `FlyArcade.achievement.unlock(id) → Promise<{ id, title, new }>` — `id` must be declared in `game.json` (`achievements`). Unlocking twice is harmless (`new: false`).
-- `FlyArcade.achievement.list() → Promise<Array<{ id, unlockedAt }>>`
+- `FlyPlay.achievement.unlock(id) → Promise<{ id, title, new }>` — `id` must be declared in `game.json` (`achievements`). Unlocking twice is harmless (`new: false`).
+- `FlyPlay.achievement.list() → Promise<Array<{ id, unlockedAt }>>`
 
 ### Input (semantic actions)
 
@@ -153,12 +153,12 @@ Positive `MOVE_Y` / `AIM_Y` is **down** (screen coordinates).
 - `input.ACTIONS` — the list above.
 
 Read input inside the game loop (`requestAnimationFrame`). Do not call
-`navigator.getGamepads()` yourself: inside FlyArcade the launcher owns the gamepad.
+`navigator.getGamepads()` yourself: inside FlyPlay the launcher owns the gamepad.
 
 ### Pause, resume, audio
 
-- `FlyArcade.lifecycle.onPause(fn)`, `FlyArcade.lifecycle.onResume(fn)`, `FlyArcade.lifecycle.isPaused()`
-- `FlyArcade.audio.onChange(({ muted, volume }) => …)`, `FlyArcade.audio.muted()`, `FlyArcade.audio.volume()`
+- `FlyPlay.lifecycle.onPause(fn)`, `FlyPlay.lifecycle.onResume(fn)`, `FlyPlay.lifecycle.isPaused()`
+- `FlyPlay.audio.onChange(({ muted, volume }) => …)`, `FlyPlay.audio.muted()`, `FlyPlay.audio.volume()`
 
 The launcher pauses the game when the player opens the overlay menu, the tab is
 hidden or the controller disconnects. A game that registers `onPause` is trusted
@@ -167,7 +167,7 @@ Both `onPause` and `onChange` return a function that removes the listener.
 
 ### Errors
 
-Rejected Promises carry an `Error` with `name === 'FlyArcadeError'` and a `code`:
+Rejected Promises carry an `Error` with `name === 'FlyPlayError'` and a `code`:
 
 | Code | Meaning |
 |---|---|
@@ -178,10 +178,10 @@ Rejected Promises carry an `Error` with `name === 'FlyArcadeError'` and a `code`
 | `rate_limited` | Too many calls per second. |
 | `forbidden` | The launcher refused the call. |
 | `session_ended` | The play session is over (for example the invitation was revoked). |
-| `unavailable` | Not connected to FlyArcade. |
+| `unavailable` | Not connected to FlyPlay. |
 | `error` | Anything else. |
 
-## What a game can and cannot do inside FlyArcade
+## What a game can and cannot do inside FlyPlay
 
 Games run in a sandboxed frame on a separate origin.
 
@@ -198,8 +198,8 @@ served from a different URL in every play session.
 
 ## Protocol (for reference)
 
-1. The game posts `{ flyarcade: 'hello', protocol: 1, sdkVersion }` to `window.parent`.
-2. The launcher answers `{ flyarcade: 'welcome', protocol: 1, platform }` and transfers a `MessagePort`.
+1. The game posts `{ flyplay: 'hello', protocol: 1, sdkVersion }` to `window.parent`.
+2. The launcher answers `{ flyplay: 'welcome', protocol: 1, platform }` and transfers a `MessagePort`.
    Without an answer within `connectTimeout` the SDK runs standalone.
 3. Requests on the port: `{ id, method, params }` → `{ id, ok: true, result }` or `{ id, ok: false, error: { code, message } }`.
 4. Launcher events on the port: `{ event: 'pause' | 'resume' | 'audio' | 'input', data }`.

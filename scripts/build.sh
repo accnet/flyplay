@@ -9,9 +9,9 @@ version=$(sed -n 's/.*Version *= *"\(.*\)".*/\1/p' embed.go | head -1)
 mkdir -p dist
 for t in $targets; do
   os=${t%/*}; arch=${t#*/}
-  out="dist/flyarcade-$version-$os-$arch"
+  out="dist/flyplay-$version-$os-$arch"
   [ "$os" = windows ] && out="$out.exe"
   echo "building $out"
-  CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags="-s -w" -o "$out" ./cmd/flyarcade
+  CGO_ENABLED=0 GOOS=$os GOARCH=$arch go build -trimpath -ldflags="-s -w" -o "$out" ./cmd/flyplay
 done
-ls -lh dist | grep flyarcade-
+ls -lh dist | grep flyplay-

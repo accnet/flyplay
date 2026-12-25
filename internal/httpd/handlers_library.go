@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"flyarcade/internal/app"
+	"flyplay/internal/app"
 )
 
 func (s *Server) libraryData(r *http.Request) (map[string]any, error) {

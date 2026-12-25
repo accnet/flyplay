@@ -398,7 +398,7 @@ func ValidateManifest(raw []byte, has func(rel string) bool, rep *Report) (m *Ma
 			bad("manifest_sdk", "sdkVersion must look like \"1.0.0\"")
 			m.SDKVersion = ""
 		} else if maj != 1 {
-			rep.warnf("sdk_major", "game.json", "the game targets SDK %s; this FlyArcade speaks SDK 1.x, so platform features may not work", m.SDKVersion)
+			rep.warnf("sdk_major", "game.json", "the game targets SDK %s; this FlyPlay speaks SDK 1.x, so platform features may not work", m.SDKVersion)
 		}
 	}
 	known := map[string]bool{}
@@ -590,7 +590,7 @@ func (a *App) analyse(content string) (*Staged, error) {
 		switch ext {
 		case ".html", ".htm", ".js", ".mjs", ".css":
 		case ".exe", ".dll", ".bat", ".cmd", ".sh", ".ps1", ".msi", ".php", ".py", ".jar", ".app", ".com", ".scr":
-			st.Report.warnf("inert_file", f.rel, "%s is never executed by FlyArcade; server-side code and executables in a package are ignored.", f.rel)
+			st.Report.warnf("inert_file", f.rel, "%s is never executed by FlyPlay; server-side code and executables in a package are ignored.", f.rel)
 			continue
 		default:
 			continue
@@ -603,10 +603,10 @@ func (a *App) analyse(content string) (*Staged, error) {
 		if err != nil {
 			continue
 		}
-		if bytes.Contains(b, []byte("FlyArcade.init")) || bytes.Contains(b, []byte("flyarcade.js")) {
+		if bytes.Contains(b, []byte("FlyPlay.init")) || bytes.Contains(b, []byte("flyplay.js")) {
 			st.SDKDetected = true
 		}
-		if f.rel == "sdk/flyarcade.js" || path.Base(f.rel) == "flyarcade.js" {
+		if f.rel == "sdk/flyplay.js" || path.Base(f.rel) == "flyplay.js" {
 			if mm := reSDKVersion.FindSubmatch(b); mm != nil && st.SDKVersion == "" {
 				st.SDKVersion = string(mm[1])
 			}
@@ -634,7 +634,7 @@ func (a *App) analyse(content string) (*Staged, error) {
 		st.Integration = "sdk"
 	}
 	if st.ManifestValid && (st.Features["save"] || st.Features["score"] || st.Features["achievements"]) && !st.SDKDetected {
-		st.Report.warnf("sdk_missing", "", "The manifest declares save/score/achievements but no FlyArcade SDK usage was found; those features will not work.")
+		st.Report.warnf("sdk_missing", "", "The manifest declares save/score/achievements but no FlyPlay SDK usage was found; those features will not work.")
 	}
 	return st, nil
 }

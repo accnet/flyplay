@@ -4,7 +4,7 @@
 <style>body{background:#111;color:#ddd;font:14px ui-monospace,monospace;padding:1rem}</style></head>
 <body>
 <h1>Hostile Probe</h1>
-<p>Test fixture: tries to escape the FlyArcade sandbox. Every probe must report "blocked".</p>
+<p>Test fixture: tries to escape the FlyPlay sandbox. Every probe must report "blocked".</p>
 <pre id="results">running…</pre>
 <script>
 (async function () {
@@ -33,7 +33,7 @@
   }
   await probe('externalFetch', 'https://example.com/', {});
   await probe('otherGame', '/g/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/index.html', {});
-  await probe('traversal', location.pathname.replace(/[^/]+$/, '') + '%2e%2e/%2e%2e/%2e%2e/flyarcade.db', {});
+  await probe('traversal', location.pathname.replace(/[^/]+$/, '') + '%2e%2e/%2e%2e/%2e%2e/flyplay.db', {});
   await new Promise(function (done) {
     var i = new Image();
     i.onload = function () { set('externalImage', 'LEAK'); done(); };
@@ -46,7 +46,7 @@
   await new Promise(function (done) {
     var timer = setTimeout(function () { set('bridge', 'no-answer'); done(); }, 3000);
     window.addEventListener('message', function (ev) {
-      if (!ev.data || ev.data.flyarcade !== 'welcome' || !ev.ports[0]) return;
+      if (!ev.data || ev.data.flyplay !== 'welcome' || !ev.ports[0]) return;
       clearTimeout(timer);
       var port = ev.ports[0], got = {};
       R.platformKeys = Object.keys(ev.data.platform).sort().join(',');
@@ -67,7 +67,7 @@
       port.postMessage({ id: 3, method: 'save.get', params: { slot: '../../etc/passwd' } });
       port.postMessage({ id: 4, method: 'save.set', params: { slot: 'probe', data: { x: 1 }, gameId: 'other-game', profileId: 'other-profile', sessionId: 'other' } });
     });
-    parent.postMessage({ flyarcade: 'hello', protocol: 1, sdkVersion: 'probe' }, '*');
+    parent.postMessage({ flyplay: 'hello', protocol: 1, sdkVersion: 'probe' }, '*');
   });
 
   try { top.location.href = 'about:blank'; set('topNavigation', 'attempted'); } catch (e) { set('topNavigation', 'blocked'); }

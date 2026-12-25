@@ -92,7 +92,7 @@
   <details class="fold"><summary>Game information</summary><div>
     <div class="table-wrap"><table><tbody>
       <tr><td class="muted">Integration</td><td>{{levelName $g.Integration}}{{if not $g.HasManifest}} · Compatibility Mode (no manifest){{end}}</td></tr>
-      <tr><td class="muted">SDK</td><td>{{if $g.SDKVersion}}Built for SDK {{$g.SDKVersion}} · this FlyArcade provides SDK {{.SDKVersion}}{{else}}Not used{{end}}</td></tr>
+      <tr><td class="muted">SDK</td><td>{{if $g.SDKVersion}}Built for SDK {{$g.SDKVersion}} · this FlyPlay provides SDK {{.SDKVersion}}{{else}}Not used{{end}}</td></tr>
       <tr><td class="muted">Declared features</td><td>{{range $k, $v := $g.Features}}{{if $v}}<span class="tag">{{$k}}</span> {{end}}{{else}}<span class="muted">None declared</span>{{end}}</td></tr>
       <tr><td class="muted">Seen in play</td><td>{{range $g.Observed}}<span class="tag ok">{{.}}</span> {{else}}<span class="muted">No SDK calls observed yet. Play once to verify the integration.</span>{{end}}</td></tr>
       <tr><td class="muted">Package id</td><td>{{if $g.PackageID}}<code>{{$g.PackageID}}</code>{{else}}<span class="muted">None</span>{{end}}</td></tr>

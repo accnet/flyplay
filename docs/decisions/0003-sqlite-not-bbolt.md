@@ -17,7 +17,7 @@ The brief asks for SQLite and for a critique of bbolt as an alternative.
 | Dependency weight | Larger (pure-Go port, ≈ 10 MB of binary) | Tiny |
 
 ## Decision
-SQLite. FlyArcade's data is relational (games ↔ versions ↔ sessions ↔ profiles
+SQLite. FlyPlay's data is relational (games ↔ versions ↔ sessions ↔ profiles
 ↔ saves ↔ invitations) and the UI needs ad-hoc ordering and filtering. bbolt
 would move a query engine's worth of index maintenance into application code.
 

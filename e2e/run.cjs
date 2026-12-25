@@ -1,6 +1,6 @@
-// End-to-end test of FlyArcade with a real browser (Playwright + Chromium).
+// End-to-end test of FlyPlay with a real browser (Playwright + Chromium).
 // Starts its own server on throwaway ports with a temporary data directory.
-//   sh scripts/build-examples.sh && go build -o flyarcade ./cmd/flyarcade && node e2e/run.cjs
+//   sh scripts/build-examples.sh && go build -o flyplay ./cmd/flyplay && node e2e/run.cjs
 const { chromium } = require('playwright');
 const { spawn, execFileSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -55,9 +55,9 @@ const idFromURL = (page) => page.url().match(/\/games\/([a-z2-7]+)/)[1];
 async function main() {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'flyarcade-e2e-'));
-  server = spawn(path.join(root, 'flyarcade'), [], {
-    env: { ...process.env, FLYARCADE_DATA_DIR: data, FLYARCADE_PORT: String(PORT), FLYARCADE_GAME_PORT: String(GPORT) },
+  const data = fs.mkdtempSync(path.join(os.tmpdir(), 'flyplay-e2e-'));
+  server = spawn(path.join(root, 'flyplay'), [], {
+    env: { ...process.env, FLYPLAY_DATA_DIR: data, FLYPLAY_PORT: String(PORT), FLYPLAY_GAME_PORT: String(GPORT) },
   });
   server.stderr.on('data', (d) => { logs += d; });
   for (let i = 0; i < 50; i++) {
@@ -126,7 +126,7 @@ async function main() {
     const frame = await waitGameFrame(page);
     assert.equal(await page.getAttribute('#stage iframe', 'sandbox'), 'allow-scripts allow-pointer-lock');
     assert.equal(await frame.evaluate(() => window.origin), 'null', 'game runs in an opaque origin');
-    await frame.waitForFunction(() => window.FlyArcade && FlyArcade.mode() === 'flyarcade');
+    await frame.waitForFunction(() => window.FlyPlay && FlyPlay.mode() === 'flyplay');
     await frame.evaluate(() => GridlineBastion.start());
     await frame.waitForFunction(() => GridlineBastion.state().wave === 1);
     await frame.evaluate(() => GridlineBastion.clearWave());
@@ -213,7 +213,7 @@ async function main() {
   });
 
   await step('8. update keeps saves and reports save compatibility', async () => {
-    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'flyarcade-v2-'));
+    const work = fs.mkdtempSync(path.join(os.tmpdir(), 'flyplay-v2-'));
     fs.cpSync(path.join(root, 'examples', 'gridline-bastion'), work, { recursive: true });
     const mf = JSON.parse(fs.readFileSync(path.join(work, 'game.json'), 'utf8'));
     mf.version = '1.1.0'; mf.saveSchemaVersion = 2;
@@ -293,10 +293,10 @@ async function main() {
     await guest.click('a.btn.primary');
     const frame = await waitGameFrame(guest);
     guestGameURL = frame.url();
-    await frame.waitForFunction(() => window.FlyArcade && FlyArcade.mode() === 'flyarcade');
-    assert.equal(await frame.evaluate(() => FlyArcade.platform().player.guest), true);
-    assert.equal(await frame.evaluate(() => FlyArcade.platform().player.name), 'Minh');
-    assert.deepEqual(await frame.evaluate(() => FlyArcade.save.list()), [], 'guest starts with no saves');
+    await frame.waitForFunction(() => window.FlyPlay && FlyPlay.mode() === 'flyplay');
+    assert.equal(await frame.evaluate(() => FlyPlay.platform().player.guest), true);
+    assert.equal(await frame.evaluate(() => FlyPlay.platform().player.name), 'Minh');
+    assert.deepEqual(await frame.evaluate(() => FlyPlay.save.list()), [], 'guest starts with no saves');
     await frame.evaluate(() => GridlineBastion.start());
     await frame.waitForFunction(() => GridlineBastion.state().wave === 1);
     await frame.evaluate(() => GridlineBastion.clearWave());
@@ -370,12 +370,12 @@ async function main() {
     const p = await padCtx.newPage();
     await p.goto(APP + '/play/' + ids.bastion);
     const frame = await waitGameFrame(p);
-    await frame.waitForFunction(() => window.FlyArcade && FlyArcade.mode() === 'flyarcade');
+    await frame.waitForFunction(() => window.FlyPlay && FlyPlay.mode() === 'flyplay');
     await p.evaluate(() => { window.__pad.axes[0] = 1; window.__pad.buttons[7] = { pressed: true, touched: true, value: 1 }; });
-    await frame.waitForFunction(() => FlyArcade.input.get('MOVE_X') === 1 && FlyArcade.input.pressed('ACTION_PRIMARY'), null, { timeout: 5000 });
-    assert.equal(await frame.evaluate(() => FlyArcade.input.gamepadConnected()), true);
+    await frame.waitForFunction(() => FlyPlay.input.get('MOVE_X') === 1 && FlyPlay.input.pressed('ACTION_PRIMARY'), null, { timeout: 5000 });
+    assert.equal(await frame.evaluate(() => FlyPlay.input.gamepadConnected()), true);
     await p.evaluate(() => { window.__pad.axes[0] = 0.1; });
-    await frame.waitForFunction(() => FlyArcade.input.get('MOVE_X') === 0, null, { timeout: 5000 });
+    await frame.waitForFunction(() => FlyPlay.input.get('MOVE_X') === 0, null, { timeout: 5000 });
     await p.waitForFunction(() => /Simulated Pad/.test(document.querySelector('#pad-chip').textContent), null, { timeout: 5000 });
     await exitGame(p);
     // Launcher navigation with the same pad: right moves focus, A activates.
@@ -414,7 +414,7 @@ async function main() {
     await page.click('#p-show');
     await page.waitForFunction(() => !document.querySelector('#p-out').hidden);
     const prompt = await page.textContent('#p-out');
-    for (const needle of ['A lighthouse keeper puzzle', 'FlyArcade.init', 'sdk/flyarcade.js', 'game.json', 'standalone', 'FlyArcade.save.autosave', 'var VERSION = "1.0.0"'])
+    for (const needle of ['A lighthouse keeper puzzle', 'FlyPlay.init', 'sdk/flyplay.js', 'game.json', 'standalone', 'FlyPlay.save.autosave', 'var VERSION = "1.0.0"'])
       assert.ok(prompt.includes(needle), 'prompt mentions ' + needle);
     await page.setInputFiles('#v-file', path.join(ex, 'tap-counter.html'));
     await page.waitForFunction(() => document.querySelector('#v-out').textContent.includes('Integration level'));

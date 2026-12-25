@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 out="$(pwd)/dist/examples"
 rm -rf "$out" && mkdir -p "$out"
-cp sdk/flyarcade.js examples/gridline-bastion/sdk/flyarcade.js
+cp sdk/flyplay.js examples/gridline-bastion/sdk/flyplay.js
 (cd examples/gridline-bastion && zip -qr "$out/gridline-bastion-1.0.0.zip" .)
 # The multi-asset fixture is zipped with its parent folder on purpose.
 (cd examples/fixtures/multi-asset && zip -qr "$out/star-courier.zip" star-courier)

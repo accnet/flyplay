@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="dark">
 <meta name="htmx-config" content='{"allowEval":false,"includeIndicatorStyles":false,"allowScriptTags":false,"selfRequestsOnly":true}'>
 {{if .CSRF}}<meta name="csrf" content="{{.CSRF}}">{{end}}
-<title>{{if .Title}}{{.Title}} · {{end}}FlyArcade</title>
+<title>{{if .Title}}{{.Title}} · {{end}}FlyPlay</title>
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/css/app.css">
 </head>{{end}}
@@ -19,7 +19,7 @@
 <body style="--accent: {{.Accent}}" hx-headers='{"X-CSRF-Token":"{{.CSRF}}"}' data-gamepad-nav>
 <div class="shell">
 <aside class="side">
-  <a class="brand" href="/" data-nav-skip>{{template "icon" "logo"}}<span>FlyArcade</span></a>
+  <a class="brand" href="/" data-nav-skip>{{template "icon" "logo"}}<span>FlyPlay</span></a>
   <nav class="nav" aria-label="Main">
     <a href="/" {{if eq .Active "library"}}aria-current="page"{{end}}>{{template "icon" "library"}}<span>My Library</span></a>
     <a href="/history" {{if eq .Active "history"}}aria-current="page"{{end}}>{{template "icon" "history"}}<span>Play History</span></a>

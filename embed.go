@@ -1,5 +1,5 @@
-// Package flyarcade embeds all runtime assets so the server ships as one binary.
-package flyarcade
+// Package flyplay embeds all runtime assets so the server ships as one binary.
+package flyplay
 
 import "embed"
 

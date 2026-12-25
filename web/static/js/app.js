@@ -17,7 +17,7 @@
   }
   window.faToast = toast;
   $$('.toast[data-auto]').forEach(function (t) { setTimeout(function () { t.remove(); }, t.classList.contains('err') ? 9000 : 5000); });
-  document.body.addEventListener('fa-toast', function (e) { toast(e.detail && e.detail.value || String(e.detail), true); });
+  document.body.addEventListener('fp-toast', function (e) { toast(e.detail && e.detail.value || String(e.detail), true); });
   document.body.addEventListener('htmx:responseError', function (e) {
     if (!e.detail.xhr.getResponseHeader('HX-Trigger')) toast('Request failed (' + e.detail.xhr.status + ').', true);
   });

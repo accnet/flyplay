@@ -9,7 +9,7 @@
   <p class="small muted" style="margin:.75rem 0 0">Your friend opens <code>{{.D.JoinURL}}</code>, enters the code and a name. Valid until {{date .D.Created.ExpiresAt}}, {{.D.Created.MaxUses}} use(s).</p>
 </div>
 {{end}}
-{{if .D.LocalOnly}}<div class="notice warn">FlyArcade is listening on this computer only, so friends cannot reach it yet. To invite players on your home network set <code>FLYARCADE_BIND=0.0.0.0</code>; for players elsewhere use a VPN or an HTTPS reverse proxy. An invitation code does not open your network by itself. See <a href="/settings/network">Network &amp; Security</a>.</div>{{end}}
+{{if .D.LocalOnly}}<div class="notice warn">FlyPlay is listening on this computer only, so friends cannot reach it yet. To invite players on your home network set <code>FLYPLAY_BIND=0.0.0.0</code>; for players elsewhere use a VPN or an HTTPS reverse proxy. An invitation code does not open your network by itself. See <a href="/settings/network">Network &amp; Security</a>.</div>{{end}}
 {{if .D.Games}}
 <form method="post" action="/invitations" class="panel">{{template "csrf" .}}
   <h2 style="margin-bottom:1rem">Create invitation</h2>

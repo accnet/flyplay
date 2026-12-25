@@ -1,30 +1,30 @@
-# FlyArcade with Docker Compose.
+# FlyPlay with Docker Compose.
 #   docker compose up -d        start
 #   docker compose logs         shows the first-run setup code
 #
 # By default the console is reachable from this machine only.
-# To allow other devices on your home network, set FLYARCADE_LISTEN=0.0.0.0
+# To allow other devices on your home network, set FLYPLAY_LISTEN=0.0.0.0
 # in a .env file next to this file (see .env.example and README.md).
 services:
-  flyarcade:
+  flyplay:
     build: .
-    image: flyarcade:1.0.0
-    container_name: flyarcade
+    image: flyplay:1.0.0
+    container_name: flyplay
     restart: unless-stopped
     ports:
-      - "${FLYARCADE_LISTEN:-127.0.0.1}:${FLYARCADE_PORT:-8484}:${FLYARCADE_PORT:-8484}"
-      - "${FLYARCADE_LISTEN:-127.0.0.1}:${FLYARCADE_GAME_PORT:-8485}:${FLYARCADE_GAME_PORT:-8485}"
+      - "${FLYPLAY_LISTEN:-127.0.0.1}:${FLYPLAY_PORT:-8484}:${FLYPLAY_PORT:-8484}"
+      - "${FLYPLAY_LISTEN:-127.0.0.1}:${FLYPLAY_GAME_PORT:-8485}:${FLYPLAY_GAME_PORT:-8485}"
     environment:
-      FLYARCADE_PORT: "${FLYARCADE_PORT:-8484}"
-      FLYARCADE_GAME_PORT: "${FLYARCADE_GAME_PORT:-8485}"
-      FLYARCADE_PUBLIC_URL: "${FLYARCADE_PUBLIC_URL:-}"
-      FLYARCADE_GAME_PUBLIC_URL: "${FLYARCADE_GAME_PUBLIC_URL:-}"
-      FLYARCADE_TRUST_PROXY: "${FLYARCADE_TRUST_PROXY:-false}"
-      FLYARCADE_MAX_UPLOAD_MB: "${FLYARCADE_MAX_UPLOAD_MB:-256}"
-      FLYARCADE_MAX_GAME_MB: "${FLYARCADE_MAX_GAME_MB:-512}"
-      FLYARCADE_MAX_LIBRARY_MB: "${FLYARCADE_MAX_LIBRARY_MB:-20480}"
+      FLYPLAY_PORT: "${FLYPLAY_PORT:-8484}"
+      FLYPLAY_GAME_PORT: "${FLYPLAY_GAME_PORT:-8485}"
+      FLYPLAY_PUBLIC_URL: "${FLYPLAY_PUBLIC_URL:-}"
+      FLYPLAY_GAME_PUBLIC_URL: "${FLYPLAY_GAME_PUBLIC_URL:-}"
+      FLYPLAY_TRUST_PROXY: "${FLYPLAY_TRUST_PROXY:-false}"
+      FLYPLAY_MAX_UPLOAD_MB: "${FLYPLAY_MAX_UPLOAD_MB:-256}"
+      FLYPLAY_MAX_GAME_MB: "${FLYPLAY_MAX_GAME_MB:-512}"
+      FLYPLAY_MAX_LIBRARY_MB: "${FLYPLAY_MAX_LIBRARY_MB:-20480}"
     volumes:
-      - flyarcade-data:/data
+      - flyplay-data:/data
     read_only: true
     tmpfs:
       - /tmp
@@ -33,4 +33,4 @@ services:
       - no-new-privileges:true
 
 volumes:
-  flyarcade-data:
+  flyplay-data:

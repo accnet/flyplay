@@ -1,4 +1,4 @@
-// Exercises what real multi-file games need inside the FlyArcade sandbox:
+// Exercises what real multi-file games need inside the FlyPlay sandbox:
 // ES modules, fetch of local JSON, images, dynamic import and WebAssembly.
 import { report } from './lib/util.js';
 

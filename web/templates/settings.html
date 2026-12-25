@@ -47,7 +47,7 @@
   </div>
 </div>
 <div class="panel" id="mapping-panel" hidden>
-  <h2>Mapping</h2><p>Games that use the FlyArcade SDK read these actions instead of raw buttons. Mappings are saved per controller model, and optionally per game.</p>
+  <h2>Mapping</h2><p>Games that use the FlyPlay SDK read these actions instead of raw buttons. Mappings are saved per controller model, and optionally per game.</p>
   <div class="form-grid">
     <div class="field"><label for="map-scope">Applies to</label><select id="map-scope" style="width:100%"><option value="">All games</option></select></div>
     <div class="field"><label for="deadzone">Stick dead zone: <span id="deadzone-val" class="num">0.15</span></label><input type="range" id="deadzone" min="0" max="0.5" step="0.01" value="0.15" style="width:100%;accent-color:var(--accent)"></div>
@@ -58,7 +58,7 @@
 <div class="panel"><h2>What controllers can do</h2>
   <ul class="muted" style="margin:.5rem 0 0;padding-left:1.2rem">
     <li>The launcher itself can be driven with the D-pad or left stick, A to select and B to go back.</li>
-    <li>Games built with the FlyArcade SDK receive mapped actions and work with any controller listed here.</li>
+    <li>Games built with the FlyPlay SDK receive mapped actions and work with any controller listed here.</li>
     <li>Games that read the browser Gamepad API themselves keep their own button layout.</li>
     <li>A game that only supports keyboard and mouse is not converted automatically; it needs keyboard and mouse.</li>
   </ul></div>
@@ -74,7 +74,7 @@
     <div class="stat"><b>{{bytes $s.BackupsBytes}}</b><span>Backups</span></div>
     <div class="stat"><b>{{bytes $s.StagingBytes}}</b><span>Temporary uploads</span></div>
   </div>
-  <p class="small muted" style="margin:.75rem 0 0">Limits: {{.D.Cfg.MaxGameMB}} MB per game, {{.D.Cfg.MaxUploadMB}} MB per upload, {{.D.Cfg.MaxSaveKB}} KB per save. Change them with <code>FLYARCADE_MAX_*</code> settings.</p>
+  <p class="small muted" style="margin:.75rem 0 0">Limits: {{.D.Cfg.MaxGameMB}} MB per game, {{.D.Cfg.MaxUploadMB}} MB per upload, {{.D.Cfg.MaxSaveKB}} KB per save. Change them with <code>FLYPLAY_MAX_*</code> settings.</p>
 </div>
 {{if $s.Games}}<div class="panel"><h2 style="margin-bottom:.75rem">Games by size</h2>
   <div class="table-wrap"><table><thead><tr><th>Game</th><th>Versions kept</th><th>Size</th></tr></thead><tbody>{{range $s.Games}}<tr><td><a href="/games/{{.ID}}">{{.Title}}</a></td><td class="num">{{.Versions}}</td><td class="num">{{bytes .Size}}</td></tr>{{end}}</tbody></table></div></div>{{end}}
@@ -88,15 +88,15 @@
 
 {{else if eq .D.Section "network"}}
 <div class="panel"><h2>Access</h2>
-  {{if .D.LocalOnly}}<div class="notice ok">Private: FlyArcade accepts connections from this computer only.</div>
-  {{else}}<div class="notice warn">FlyArcade is reachable from the network on <code>{{.D.Cfg.Bind}}</code>. Anyone who can reach it sees the sign-in page.</div>{{end}}
+  {{if .D.LocalOnly}}<div class="notice ok">Private: FlyPlay accepts connections from this computer only.</div>
+  {{else}}<div class="notice warn">FlyPlay is reachable from the network on <code>{{.D.Cfg.Bind}}</code>. Anyone who can reach it sees the sign-in page.</div>{{end}}
   <div class="table-wrap"><table><tbody>
     <tr><td class="muted">Launcher</td><td><code>{{.D.AppOrigin}}</code></td></tr>
     <tr><td class="muted">Game origin</td><td><code>{{.D.GameOrigin}}</code> <span class="small muted">(games load from here, isolated from the launcher)</span></td></tr>
     <tr><td class="muted">Listening on</td><td><code>{{.D.Cfg.Bind}}</code>, ports {{.D.Cfg.Port}} and {{.D.Cfg.GamePort}}</td></tr>
     <tr><td class="muted">Behind a proxy</td><td>{{if .D.Cfg.TrustProxy}}Yes, forwarded headers are trusted{{else}}No{{end}}</td></tr>
   </tbody></table></div>
-  <p class="small muted" style="margin:.75rem 0 0">These are set when the server starts (<code>FLYARCADE_BIND</code>, <code>FLYARCADE_PORT</code>, <code>FLYARCADE_GAME_PORT</code>, <code>FLYARCADE_PUBLIC_URL</code>, <code>FLYARCADE_GAME_PUBLIC_URL</code>). For access from outside your home use a VPN or an HTTPS reverse proxy with two host names; see the README.</p>
+  <p class="small muted" style="margin:.75rem 0 0">These are set when the server starts (<code>FLYPLAY_BIND</code>, <code>FLYPLAY_PORT</code>, <code>FLYPLAY_GAME_PORT</code>, <code>FLYPLAY_PUBLIC_URL</code>, <code>FLYPLAY_GAME_PUBLIC_URL</code>). For access from outside your home use a VPN or an HTTPS reverse proxy with two host names; see the README.</p>
 </div>
 <form method="post" action="/settings/password" class="panel">{{template "csrf" .}}<h2>Owner password</h2><p>Changing it signs out every other device.</p>
   <div class="form-grid">
@@ -107,14 +107,14 @@
 <div class="panel"><h2>How games are contained</h2>
   <ul class="muted" style="margin:.5rem 0 0;padding-left:1.2rem">
     <li>Every imported game is treated as untrusted code. It runs in a sandboxed frame on a separate origin and cannot read this launcher, its cookies or other games' data.</li>
-    <li>A game talks to FlyArcade only through the SDK message channel, which accepts a fixed list of requests for the current player and game.</li>
+    <li>A game talks to FlyPlay only through the SDK message channel, which accepts a fixed list of requests for the current player and game.</li>
     <li>Games cannot reach other servers unless you enable "Allow external network" for that game.</li>
   </ul></div>
 
 {{else if eq .D.Section "developer"}}
-<div class="panel"><h2>Make games for FlyArcade</h2><p>Give these to your AI tool so the game it writes can save scores, checkpoints and use controllers here, while still running on its own.</p>
+<div class="panel"><h2>Make games for FlyPlay</h2><p>Give these to your AI tool so the game it writes can save scores, checkpoints and use controllers here, while still running on its own.</p>
   <div class="row">
-    <a class="btn" href="/dev/sdk/flyarcade.js?dl=1">SDK {{.SDKVersion}} (flyarcade.js)</a>
+    <a class="btn" href="/dev/sdk/flyplay.js?dl=1">SDK {{.SDKVersion}} (flyplay.js)</a>
     <a class="btn" href="/dev/template.zip">Starter game template</a>
     <a class="btn" href="/dev/game.schema.json?dl=1">Manifest schema</a>
   </div>
@@ -133,7 +133,7 @@
   </div>
   <div class="form-grid">
     <div class="field"><label for="p-orient">Orientation</label><select id="p-orient" style="width:100%"><option value="landscape">Landscape</option><option value="portrait">Portrait</option><option value="any">Any</option></select></div>
-    <div class="field"><label for="p-sdk">SDK file</label><select id="p-sdk" style="width:100%"><option value="embed">Include the SDK source in the prompt (works everywhere)</option><option value="attach">I will attach flyarcade.js myself (shorter prompt)</option></select></div>
+    <div class="field"><label for="p-sdk">SDK file</label><select id="p-sdk" style="width:100%"><option value="embed">Include the SDK source in the prompt (works everywhere)</option><option value="attach">I will attach flyplay.js myself (shorter prompt)</option></select></div>
   </div>
   <div class="row"><button class="btn primary" type="button" id="p-copy">{{template "icon" "copy"}}Copy prompt</button><button class="btn" type="button" id="p-show">Preview</button><span class="small muted" id="p-status" aria-live="polite"></span></div>
   <pre id="p-out" hidden style="margin-top:1rem;max-height:24rem;white-space:pre-wrap"></pre>
@@ -145,7 +145,7 @@
 <script src="/static/js/devtools.js" defer></script>
 
 {{else if eq .D.Section "backup"}}
-<div class="panel"><h2>Back up everything</h2><p>One archive with all games, covers, saves, scores, history and settings. The database is snapshotted consistently while FlyArcade keeps running.</p>
+<div class="panel"><h2>Back up everything</h2><p>One archive with all games, covers, saves, scores, history and settings. The database is snapshotted consistently while FlyPlay keeps running.</p>
   <form method="post" action="/settings/backup/create" data-busy="Creating backup…">{{template "csrf" .}}<button class="btn primary" type="submit">Create backup now</button></form></div>
 <div class="panel"><h2 style="margin-bottom:.75rem">Backups on this server</h2>
   {{if .D.Backups}}<div class="table-wrap"><table><thead><tr><th>File</th><th>Created</th><th>Size</th><th></th></tr></thead><tbody>
@@ -157,7 +157,7 @@
   </tbody></table></div>{{else}}<p class="muted">No backups yet.</p>{{end}}
   <p class="small muted" style="margin:.75rem 0 0">Backups are stored in <code>data/backups</code>. Keep a copy on another disk: a backup on the same drive does not protect against drive failure.</p>
 </div>
-<div class="panel"><h2>Restore from a file</h2><p>Upload a backup archive made by FlyArcade. It is added to the list above; nothing changes until you choose Restore.</p>
+<div class="panel"><h2>Restore from a file</h2><p>Upload a backup archive made by FlyPlay. It is added to the list above; nothing changes until you choose Restore.</p>
   <div class="row"><label class="btn" for="b-file" tabindex="0" role="button">Choose backup file</label><input class="sr" type="file" id="b-file" accept=".zip" tabindex="-1" data-backup-upload><span class="small muted" id="b-status" aria-live="polite"></span></div></div>
 <dialog id="restore-dialog" class="panel" style="color:var(--text);max-width:30rem">
   <form method="post" id="restore-form" data-busy="Restoring…">{{template "csrf" .}}
@@ -168,7 +168,7 @@
   </form></dialog>
 
 {{else if eq .D.Section "about"}}
-<div class="panel"><h2>FlyArcade {{.Version}}</h2><p>Personal AI Game Console. Your games, your server, your progress.</p>
+<div class="panel"><h2>FlyPlay {{.Version}}</h2><p>Personal AI Game Console. Your games, your server, your progress.</p>
   <div class="table-wrap"><table><tbody>
     <tr><td class="muted">Version</td><td>{{.Version}}</td></tr>
     <tr><td class="muted">Game SDK</td><td>{{.SDKVersion}}</td></tr>
@@ -177,7 +177,7 @@
     <tr><td class="muted">Data directory</td><td><code>{{.D.DataDir}}</code></td></tr>
     <tr><td class="muted">Runtime</td><td>{{.D.Go}} on {{.D.OS}}</td></tr>
   </tbody></table></div>
-  <p class="small muted" style="margin:.75rem 0 0">FlyArcade runs entirely on this machine and makes no outbound connections.</p></div>
+  <p class="small muted" style="margin:.75rem 0 0">FlyPlay runs entirely on this machine and makes no outbound connections.</p></div>
 {{end}}
 </div></div>
 {{template "shell-end" .}}{{end}}

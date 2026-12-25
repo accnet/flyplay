@@ -15,8 +15,8 @@ import (
 	"time"
 	"unicode"
 
-	"flyarcade"
-	"flyarcade/internal/app"
+	"flyplay"
+	"flyplay/internal/app"
 )
 
 // View is the data every page template receives.
@@ -161,7 +161,7 @@ var funcs = template.FuncMap{
 
 func (s *Server) loadTemplates() error {
 	s.tpl = map[string]*template.Template{}
-	pages, err := fs.Glob(flyarcade.Assets, "web/templates/*.html")
+	pages, err := fs.Glob(flyplay.Assets, "web/templates/*.html")
 	if err != nil {
 		return err
 	}
@@ -170,7 +170,7 @@ func (s *Server) loadTemplates() error {
 		if strings.HasPrefix(name, "_") {
 			continue
 		}
-		t, err := template.New(name).Funcs(funcs).ParseFS(flyarcade.Assets, "web/templates/_*.html", p)
+		t, err := template.New(name).Funcs(funcs).ParseFS(flyplay.Assets, "web/templates/_*.html", p)
 		if err != nil {
 			return fmt.Errorf("template %s: %w", name, err)
 		}
@@ -182,7 +182,7 @@ func (s *Server) loadTemplates() error {
 var reAccent = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 
 func (s *Server) view(w http.ResponseWriter, r *http.Request, d map[string]any) *View {
-	v := &View{Session: sess(r), Version: flyarcade.Version, SDKVersion: flyarcade.SDKVersion, D: d,
+	v := &View{Session: sess(r), Version: flyplay.Version, SDKVersion: flyplay.SDKVersion, D: d,
 		Accent: s.app.SettingOr("accent", "#4cc2ff")}
 	if !reAccent.MatchString(v.Accent) {
 		v.Accent = "#4cc2ff"
@@ -190,14 +190,14 @@ func (s *Server) view(w http.ResponseWriter, r *http.Request, d map[string]any) 
 	if v.Session != nil {
 		v.CSRF = v.Session.CSRF
 	}
-	if c, err := r.Cookie("fa_flash"); err == nil && c.Value != "" {
+	if c, err := r.Cookie("fp_flash"); err == nil && c.Value != "" {
 		if msg, err := url.QueryUnescape(c.Value); err == nil {
 			v.Flash = msg
 			if strings.HasPrefix(msg, "!") {
 				v.Flash, v.FlashError = msg[1:], true
 			}
 		}
-		http.SetCookie(w, &http.Cookie{Name: "fa_flash", Value: "", Path: "/", MaxAge: -1})
+		http.SetCookie(w, &http.Cookie{Name: "fp_flash", Value: "", Path: "/", MaxAge: -1})
 	}
 	if t, ok := d["Title"].(string); ok {
 		v.Title = t

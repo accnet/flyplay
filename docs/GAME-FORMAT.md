@@ -1,8 +1,8 @@
-# FlyArcade game package format
+# FlyPlay game package format
 
 Format version: `1`
 
-A FlyArcade game is a folder of static web files, usually delivered as a ZIP.
+A FlyPlay game is a folder of static web files, usually delivered as a ZIP.
 Nothing in a package is ever executed on the server: no install step, no
 scripts, no build. The entry HTML file is simply opened in a sandboxed frame.
 
@@ -21,7 +21,7 @@ my-game.zip
 ├── game.json          manifest (optional but recommended)
 ├── index.html         entry point
 ├── game.js, style.css
-├── sdk/flyarcade.js   the FlyArcade SDK (optional)
+├── sdk/flyplay.js   the FlyPlay SDK (optional)
 └── assets/
     ├── cover.png      3:4 portrait, e.g. 600×800
     └── screenshot-1.png
@@ -77,7 +77,7 @@ the problems are listed in the validation report.
 
 ## Without a manifest (Compatibility Mode)
 
-FlyArcade picks the entry file in this order: `index.html` at the top level, a
+FlyPlay picks the entry file in this order: `index.html` at the top level, a
 single HTML file at the top level, a single HTML file anywhere. When several
 candidates remain you choose one on the import screen. Title, description and
 genres are editable before the game is added.
@@ -94,11 +94,11 @@ Integration levels shown in the library:
 
 | Limit | Default | Setting |
 |---|---|---|
-| Upload size | 256 MiB | `FLYARCADE_MAX_UPLOAD_MB` |
-| Unpacked size per game | 512 MiB | `FLYARCADE_MAX_GAME_MB` |
-| Files per game | 5000 | `FLYARCADE_MAX_FILES` |
-| Whole library | 20 GiB | `FLYARCADE_MAX_LIBRARY_MB` |
-| Save size | 1 MiB | `FLYARCADE_MAX_SAVE_KB` |
+| Upload size | 256 MiB | `FLYPLAY_MAX_UPLOAD_MB` |
+| Unpacked size per game | 512 MiB | `FLYPLAY_MAX_GAME_MB` |
+| Files per game | 5000 | `FLYPLAY_MAX_FILES` |
+| Whole library | 20 GiB | `FLYPLAY_MAX_LIBRARY_MB` |
+| Save size | 1 MiB | `FLYPLAY_MAX_SAVE_KB` |
 
 ## What is rejected
 

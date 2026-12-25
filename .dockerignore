@@ -3,6 +3,6 @@ data
 dist
 e2e
 node_modules
-flyarcade
-flyarcade.exe
+flyplay
+flyplay.exe
 *.env

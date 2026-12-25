@@ -1,6 +1,6 @@
-# FlyArcade — product definition
+# FlyPlay — product definition
 
-**FlyArcade is a personal game console you host yourself.** You put browser
+**FlyPlay is a personal game console you host yourself.** You put browser
 games you made (or generated with an AI tool) on your own computer, mini PC or
 NAS, and play them from any browser with a keyboard or a controller.
 *Your games, your server, your progress.*
@@ -18,7 +18,7 @@ NAS, and play them from any browser with a keyboard or a controller.
 1. **Local first.** Everything works with the network cable unplugged. No account, no telemetry, no cloud dependency.
 2. **Imported games are untrusted code.** A game can never read the library, other games' data, or the owner's session.
 3. **Nothing is lost silently.** Updates keep old versions and saves; deletes are explicit; restore keeps a copy of what it replaced.
-4. **A game never depends on FlyArcade.** The SDK works standalone, and games without the SDK still run.
+4. **A game never depends on FlyPlay.** The SDK works standalone, and games without the SDK still run.
 5. **Only real features.** Every control in the UI does something that is implemented and tested.
 
 ## V1 scope

@@ -1,6 +1,6 @@
 # HTTP API
 
-FlyArcade is a server-rendered application: most routes return HTML pages or
+FlyPlay is a server-rendered application: most routes return HTML pages or
 accept form posts and redirect. A small JSON API serves the scripts that
 cannot be plain forms (uploads, the game player, controllers). This document
 lists every route. It describes V1 as built; it is an internal contract
@@ -8,7 +8,7 @@ between the launcher's pages and its server, not a stable public API.
 
 ## Conventions
 
-- **Auth:** cookie `fa_session`. Roles: *owner*, *guest*. Unauthenticated HTML requests are redirected to `/login` (or `/setup`); JSON and non-GET requests get `401`.
+- **Auth:** cookie `fp_session`. Roles: *owner*, *guest*. Unauthenticated HTML requests are redirected to `/login` (or `/setup`); JSON and non-GET requests get `401`.
 - **CSRF:** every non-GET request from a signed-in browser must carry the session's token in the `X-CSRF-Token` header or a `_csrf` form field, and must be same-origin. The three upload routes accept the header only (their body is streamed).
 - **Errors (JSON):** `{"error": "message"}` with status `400` invalid, `401` not signed in, `403` forbidden, `404` not found, `409` conflict, `410` play session ended, `413` too large, `429` rate limited, `500` unexpected (details only in the server log).
 - **Guests** receive `403` on every owner route and `404` for games other than the invited one.
@@ -107,7 +107,7 @@ Error `code`: `invalid`, `forbidden`, `session_ended`, `too_large`, `error`.
 ### Developer tools
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/dev/sdk/flyarcade.js` | The SDK file. |
+| GET | `/dev/sdk/flyplay.js` | The SDK file. |
 | GET | `/dev/template.zip` | Starter game. |
 | GET | `/dev/game.schema.json` | Manifest schema. |
 | GET | `/dev/docs/{sdk\|format}`, `…/raw` | Documentation (page / Markdown). |

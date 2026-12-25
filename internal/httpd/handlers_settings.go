@@ -8,8 +8,8 @@ import (
 	"runtime"
 	"strings"
 
-	"flyarcade"
-	"flyarcade/internal/app"
+	"flyplay"
+	"flyplay/internal/app"
 )
 
 var settingsSections = []struct{ ID, Name string }{
@@ -204,25 +204,25 @@ func (s *Server) backupAction(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) devSDK(w http.ResponseWriter, r *http.Request) {
 	file := r.PathValue("file")
-	if file != "flyarcade.js" && file != "flyarcade-"+flyarcade.SDKVersion+".js" {
+	if file != "flyplay.js" && file != "flyplay-"+flyplay.SDKVersion+".js" {
 		s.fail(w, r, app.ErrNotFound)
 		return
 	}
-	b, _ := fs.ReadFile(flyarcade.Assets, "sdk/flyarcade.js")
+	b, _ := fs.ReadFile(flyplay.Assets, "sdk/flyplay.js")
 	w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 	if r.URL.Query().Get("dl") == "1" {
-		w.Header().Set("Content-Disposition", `attachment; filename="flyarcade.js"`)
+		w.Header().Set("Content-Disposition", `attachment; filename="flyplay.js"`)
 	}
 	w.Write(b)
 }
 
 // writeTemplateZip builds the starter package from the embedded template and SDK.
 func writeTemplateZip(zw *zip.Writer) error {
-	err := fs.WalkDir(flyarcade.Assets, "sdk/template", func(p string, d fs.DirEntry, err error) error {
+	err := fs.WalkDir(flyplay.Assets, "sdk/template", func(p string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		b, err := fs.ReadFile(flyarcade.Assets, p)
+		b, err := fs.ReadFile(flyplay.Assets, p)
 		if err != nil {
 			return err
 		}
@@ -236,11 +236,11 @@ func writeTemplateZip(zw *zip.Writer) error {
 	if err != nil {
 		return err
 	}
-	b, err := fs.ReadFile(flyarcade.Assets, "sdk/flyarcade.js")
+	b, err := fs.ReadFile(flyplay.Assets, "sdk/flyplay.js")
 	if err != nil {
 		return err
 	}
-	f, err := zw.Create("sdk/flyarcade.js")
+	f, err := zw.Create("sdk/flyplay.js")
 	if err != nil {
 		return err
 	}
@@ -250,7 +250,7 @@ func writeTemplateZip(zw *zip.Writer) error {
 
 func (s *Server) devTemplate(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/zip")
-	w.Header().Set("Content-Disposition", `attachment; filename="flyarcade-starter-game.zip"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="flyplay-starter-game.zip"`)
 	zw := zip.NewWriter(w)
 	if err := writeTemplateZip(zw); err != nil {
 		s.log.Error("template zip", "err", err)
@@ -259,7 +259,7 @@ func (s *Server) devTemplate(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) devSchema(w http.ResponseWriter, r *http.Request) {
-	b, _ := fs.ReadFile(flyarcade.Assets, "sdk/game.schema.json")
+	b, _ := fs.ReadFile(flyplay.Assets, "sdk/game.schema.json")
 	w.Header().Set("Content-Type", "application/schema+json")
 	if r.URL.Query().Get("dl") == "1" {
 		w.Header().Set("Content-Disposition", `attachment; filename="game.schema.json"`)
@@ -267,7 +267,7 @@ func (s *Server) devSchema(w http.ResponseWriter, r *http.Request) {
 	w.Write(b)
 }
 
-var devDocs = map[string][2]string{"sdk": {"docs/SDK.md", "FlyArcade SDK"}, "format": {"docs/GAME-FORMAT.md", "Game Package Format"}}
+var devDocs = map[string][2]string{"sdk": {"docs/SDK.md", "FlyPlay SDK"}, "format": {"docs/GAME-FORMAT.md", "Game Package Format"}}
 
 func (s *Server) devDoc(w http.ResponseWriter, r *http.Request) {
 	doc, ok := devDocs[r.PathValue("doc")]
@@ -275,7 +275,7 @@ func (s *Server) devDoc(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, app.ErrNotFound)
 		return
 	}
-	b, _ := fs.ReadFile(flyarcade.Assets, doc[0])
+	b, _ := fs.ReadFile(flyplay.Assets, doc[0])
 	s.render(w, r, "doc", map[string]any{"Title": doc[1], "Active": "settings", "HTML": renderMarkdown(string(b)), "Doc": r.PathValue("doc")})
 }
 
@@ -285,7 +285,7 @@ func (s *Server) devDocRaw(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, app.ErrNotFound)
 		return
 	}
-	b, _ := fs.ReadFile(flyarcade.Assets, doc[0])
+	b, _ := fs.ReadFile(flyplay.Assets, doc[0])
 	w.Header().Set("Content-Type", "text/markdown; charset=utf-8")
 	if r.URL.Query().Get("dl") == "1" {
 		w.Header().Set("Content-Disposition", `attachment; filename="`+strings.TrimPrefix(doc[0], "docs/")+`"`)

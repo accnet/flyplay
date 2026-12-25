@@ -1,7 +1,7 @@
 /data/
 /dist/
-/flyarcade
-/flyarcade.exe
+/flyplay
+/flyplay.exe
 *.env
 !.env.example
 node_modules/

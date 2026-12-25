@@ -77,7 +77,7 @@ func manifest(version string, schema int) string {
 
 func sdkZip(t *testing.T, version string, schema int) []byte {
 	return makeZip(t, zf{name: "game.json", body: manifest(version, schema)}, zf{name: "index.html", body: html},
-		zf{name: "game.js", body: "FlyArcade.init(); // " + version}, zf{name: "sdk/flyarcade.js", body: `var VERSION = "1.0.0";`})
+		zf{name: "game.js", body: "FlyPlay.init(); // " + version}, zf{name: "sdk/flyplay.js", body: `var VERSION = "1.0.0";`})
 }
 
 func install(t *testing.T, a *App, data []byte, name, updateID string) string {
@@ -109,7 +109,7 @@ func TestMigrationAndReopen(t *testing.T) {
 	owner(t, a)
 	cfg := a.Cfg
 	if runtime.GOOS != "windows" {
-		for _, f := range []string{"flyarcade.db", "flyarcade.db-wal"} {
+		for _, f := range []string{"flyplay.db", "flyplay.db-wal"} {
 			if st, err := os.Stat(filepath.Join(cfg.DataDir, f)); err != nil || st.Mode().Perm()&0o077 != 0 {
 				t.Fatalf("%s must be owner-only: %v %v", f, st.Mode(), err)
 			}
@@ -192,8 +192,8 @@ func TestImportVariants(t *testing.T) {
 	a.DiscardStaged(st.ID)
 
 	// ZIP wrapped in one parent folder, with junk files.
-	z := makeZip(t, zf{name: "wrap/game.json", body: manifest("1.0.0", 1)}, zf{name: "wrap/index.html", body: html}, zf{name: "wrap/game.js", body: "FlyArcade.init()"},
-		zf{name: "wrap/sdk/flyarcade.js", body: `var VERSION = "1.0.0";`}, zf{name: "__MACOSX/._x", body: "junk"}, zf{name: "wrap/.DS_Store", body: "junk"})
+	z := makeZip(t, zf{name: "wrap/game.json", body: manifest("1.0.0", 1)}, zf{name: "wrap/index.html", body: html}, zf{name: "wrap/game.js", body: "FlyPlay.init()"},
+		zf{name: "wrap/sdk/flyplay.js", body: `var VERSION = "1.0.0";`}, zf{name: "__MACOSX/._x", body: "junk"}, zf{name: "wrap/.DS_Store", body: "junk"})
 	st, err = a.Stage(bytes.NewReader(z), "g.zip")
 	if err != nil {
 		t.Fatal(err)
@@ -209,7 +209,7 @@ func TestImportVariants(t *testing.T) {
 	if err != nil || g.Title != "<b>Edited</b>" || g.PackageID != "test-game" || g.Version != "1.0.0" {
 		t.Fatalf("game: %+v %v", g, err)
 	}
-	if _, err := os.Stat(filepath.Join(a.VersionDir(g.ID, g.CurrentVersionID), "sdk", "flyarcade.js")); err != nil {
+	if _, err := os.Stat(filepath.Join(a.VersionDir(g.ID, g.CurrentVersionID), "sdk", "flyplay.js")); err != nil {
 		t.Fatal("files not installed")
 	}
 	stagingEmpty(t, a)
@@ -694,12 +694,12 @@ func TestGameFileAccess(t *testing.T) {
 	owner(t, a)
 	gid := install(t, a, sdkZip(t, "1.0.0", 1), "g.zip", "")
 	g, _ := a.GetGame(gid, "")
-	if f, err := a.OpenGameFile(gid, g.CurrentVersionID, "sdk/flyarcade.js"); err != nil {
+	if f, err := a.OpenGameFile(gid, g.CurrentVersionID, "sdk/flyplay.js"); err != nil {
 		t.Fatal(err)
 	} else {
 		f.Close()
 	}
-	for _, p := range []string{"../../flyarcade.db", "..", "/etc/passwd", "sdk/../../../flyarcade.db", "sdk", ""} {
+	for _, p := range []string{"../../flyplay.db", "..", "/etc/passwd", "sdk/../../../flyplay.db", "sdk", ""} {
 		if f, err := a.OpenGameFile(gid, g.CurrentVersionID, p); err == nil {
 			f.Close()
 			t.Errorf("opened %q", p)
@@ -764,7 +764,7 @@ func TestBackupRestoreRoundTrip(t *testing.T) {
 		t.Fatalf("login after restore: %v", err)
 	}
 	// The replaced data was set aside, not deleted.
-	aside, _ := filepath.Glob(a.dir("backups", "pre-restore-*", "flyarcade.db"))
+	aside, _ := filepath.Glob(a.dir("backups", "pre-restore-*", "flyplay.db"))
 	if len(aside) != 1 {
 		t.Fatal("previous data was not kept")
 	}
@@ -774,15 +774,15 @@ func TestBackupRestoreRoundTrip(t *testing.T) {
 	}
 
 	// Garbage is refused and leaves the live data untouched.
-	bad := a.dir("backups", "flyarcade-backup-20200101-000000.zip")
-	os.WriteFile(bad, makeZip(t, zf{name: "backup.json", body: `{"app":"flyarcade","format":1}`}, zf{name: "flyarcade.db", body: "not a database"}), 0o600)
+	bad := a.dir("backups", "flyplay-backup-20200101-000000.zip")
+	os.WriteFile(bad, makeZip(t, zf{name: "backup.json", body: `{"app":"flyplay","format":1}`}, zf{name: "flyplay.db", body: "not a database"}), 0o600)
 	if err := a.Restore(filepath.Base(bad)); !errors.Is(err, ErrInvalid) {
 		t.Fatalf("damaged backup: %v", err)
 	}
 	if _, err := a.GetGame(gid, ""); err != nil {
 		t.Fatal("live data damaged by a refused restore")
 	}
-	if _, err := a.BackupPath("../flyarcade.db"); !errors.Is(err, ErrNotFound) {
+	if _, err := a.BackupPath("../flyplay.db"); !errors.Is(err, ErrNotFound) {
 		t.Fatal("backup name used as a path")
 	}
 }

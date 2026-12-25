@@ -9,7 +9,7 @@ First release.
 - Import of single HTML files and ZIP packages with validation report, entry detection, duplicate/update detection, atomic install, version history, rollback and export.
 - Game package format v1 (`game.json`) with JSON Schema and validator; Compatibility Mode for games without a manifest.
 - Isolated game runtime: dedicated game origin, sandboxed frame with opaque origin, per-session capability URLs, strict CSP, offline by default with a per-game network switch, emulated `localStorage` persisted per player.
-- FlyArcade SDK 1.0.0 (protocol 1): init/handshake, session, score, save slots with schema versions and autosave, achievements, semantic input with keyboard fallback, pause/resume, audio, standalone mode. Starter template and demo game *Gridline Bastion*.
+- FlyPlay SDK 1.0.0 (protocol 1): init/handshake, session, score, save slots with schema versions and autosave, achievements, semantic input with keyboard fallback, pause/resume, audio, standalone mode. Starter template and demo game *Gridline Bastion*.
 - Play sessions with heartbeat-based play time; save backups and restore; per-profile progress.
 - Controller support: launcher navigation, test screen, dead zone, per-game mapping.
 - Invitations: one game, expiry, use limit, HMAC-stored codes, atomic redemption, rate limiting, immediate revocation; isolated guest profiles.

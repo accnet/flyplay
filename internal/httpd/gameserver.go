@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"flyarcade/internal/app"
+	"flyplay/internal/app"
 )
 
 // Content types are fixed here rather than read from the host's MIME
@@ -106,7 +106,7 @@ func (s *Server) serveGameFile(w http.ResponseWriter, r *http.Request) {
 	gf, ok := s.app.ResolveToken(r.PathValue("token"))
 	if !ok {
 		h.Set("Content-Security-Policy", "default-src 'none'; sandbox")
-		http.Error(w, "This play session has ended. Return to FlyArcade and start the game again.", http.StatusForbidden)
+		http.Error(w, "This play session has ended. Return to FlyPlay and start the game again.", http.StatusForbidden)
 		return
 	}
 	h.Set("Content-Security-Policy", s.gameCSP(r, gf.AllowNetwork))
@@ -152,7 +152,7 @@ func (s *Server) injectShim(src []byte, gf app.GameFile) []byte {
 	snapshot := s.app.LegacyStorage(gf.ProfileID, gf.GameID)
 	// json output is safe inside <script>: encoding/json escapes <, > and &.
 	var safe bytes.Buffer
-	safe.WriteString("<script>window.__FLYARCADE_BOOT__={storage:")
+	safe.WriteString("<script>window.__FLYPLAY_BOOT__={storage:")
 	safe.Write(escapeScriptJSON(snapshot))
 	safe.WriteString("};</script><script>")
 	safe.WriteString(s.shim)

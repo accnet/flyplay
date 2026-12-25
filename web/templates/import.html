@@ -47,7 +47,7 @@
   </div>
   <div class="panel"><h2 style="margin-bottom:.5rem">Integration</h2>
     <p><span class="tag accent">{{levelName $s.Integration}}</span>{{if not $s.HasManifest}} <span class="tag">Compatibility Mode</span>{{end}}</p>
-    <p class="small muted">{{if eq $s.Integration "basic"}}Play, fullscreen and play-time statistics. Scores and saves need the FlyArcade SDK.{{else if eq $s.Integration "sdk"}}Uses the FlyArcade SDK{{if $s.SDKVersion}} {{$s.SDKVersion}}{{end}} for platform features.{{else}}Score, save, lifecycle and controller input through SDK {{$s.SDKVersion}}.{{end}}</p>
+    <p class="small muted">{{if eq $s.Integration "basic"}}Play, fullscreen and play-time statistics. Scores and saves need the FlyPlay SDK.{{else if eq $s.Integration "sdk"}}Uses the FlyPlay SDK{{if $s.SDKVersion}} {{$s.SDKVersion}}{{end}} for platform features.{{else}}Score, save, lifecycle and controller input through SDK {{$s.SDKVersion}}.{{end}}</p>
     {{if $s.Features}}<p class="row" style="gap:.3rem">{{range $k, $v := $s.Features}}{{if $v}}<span class="tag">{{$k}}</span>{{end}}{{end}}</p>{{end}}
   </div>
 </div>

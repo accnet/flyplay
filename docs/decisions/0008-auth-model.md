@@ -17,4 +17,4 @@ keeps the dependency list at one.
 
 ## Trade-offs
 - No per-profile PIN: anyone with the owner password can play as any local profile.
-- No e-mail or in-browser recovery (there is no mail server to rely on). A lost password is replaced from the command line with `flyarcade -reset-password`, which requires access to the data directory — the same access that could read the database anyway.
+- No e-mail or in-browser recovery (there is no mail server to rely on). A lost password is replaced from the command line with `flyplay -reset-password`, which requires access to the data directory — the same access that could read the database anyway.
