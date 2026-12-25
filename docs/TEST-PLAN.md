@@ -12,7 +12,7 @@ only: the product itself has none.
 | SDK | `node --test sdk/test/sdk.test.cjs` | 17 tests | pass |
 | Browser end-to-end | `node e2e/run.cjs` | 19 scenarios (incl. sign-up, member view, account page, owner account management) | pass |
 | Release build | `sh scripts/build.sh` | linux/amd64, linux/arm64, windows/amd64, darwin/arm64 | builds |
-| Container | `docker build`, `docker compose up` | — | image builds (≈ 28 MB), runs as uid 65532 with a read-only root filesystem, reports healthy, keeps data across restart, stops in under a second |
+| Container | `docker build`, `docker compose up` | — | image builds (≈ 28 MB), runs as uid 65532 with a read-only root filesystem, reports healthy, keeps data across restart, stops in under a second. Re-checked for 1.1.0 with a browser against the container: setup needs the console code from the host, import + play, Google button and redirect when both variables are set, sign-up closed by default, member refused on Settings, accounts and sessions survive a restart, `-reset-password` works, no passwords or client secret in the logs |
 
 ## Backend (`internal/app/app_test.go`)
 
