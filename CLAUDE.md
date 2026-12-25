@@ -19,6 +19,7 @@ go build -o flyplay ./cmd/flyplay && node e2e/run.cjs [--shots]   # browser E2E 
 sh scripts/test.sh                     # everything above
 sh scripts/build.sh                    # release binaries into dist/
 docker compose up -d                   # container; setup code is in `docker compose logs`
+sh scripts/docker-smoke.sh             # build + check the container (CI runs this; NO_BUILD=1 to skip the build)
 ```
 
 Go 1.26+ (required by the SQLite driver). Node.js is for tests only — never

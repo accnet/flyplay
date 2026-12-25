@@ -12,6 +12,10 @@
 - Optional Google sign-in (`FLYPLAY_GOOGLE_CLIENT_ID` / `_SECRET`), with explicit linking from the Account page.
 - Library filter by genre.
 
+### Docker
+- `scripts/docker-smoke.sh` and a GitHub Actions workflow that builds and smoke-tests the container on every push and publishes to GHCR on version tags.
+- Compose passes `FLYPLAY_MAX_FILES`, `FLYPLAY_MAX_SAVE_KB` and the Google variables through, and accepts `FLYPLAY_IMAGE` to run a published image.
+
 ### Upgrade notes
 - A 1.0 database is migrated in place (a copy is kept in `backups/`). At the first sign-in, type the email you want together with the existing owner password.
 - `POST /settings/password` is gone; use the Account page.

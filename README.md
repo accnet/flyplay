@@ -43,6 +43,22 @@ Mở **http://localhost:8484**. Vì trình duyệt kết nối vào container t�
 lần đầu bạn cần nhập *Setup code* in trong log. Dữ liệu nằm trong volume
 `flyplay-data`. Container chạy bằng user không phải root, hệ thống file chỉ đọc.
 
+| Việc | Lệnh |
+|---|---|
+| Cấu hình | `cp .env.example .env` rồi bỏ dấu `#` ở dòng cần đổi; `docker compose up -d` để áp dụng |
+| Cho máy khác trong mạng nhà vào | đặt `FLYPLAY_LISTEN=0.0.0.0` trong `.env` |
+| Xem log / trạng thái | `docker compose logs -f flyplay` · `docker compose ps` (cột STATUS phải là `healthy`) |
+| Cập nhật bản mới | `git pull && docker compose up -d --build` (dữ liệu trong volume được giữ) |
+| Dừng | `docker compose down` — **đừng thêm `-v`**, cờ đó xóa volume chứa game và save |
+| Quên mật khẩu chủ máy | `docker compose stop && docker compose run --rm -i flyplay -reset-password && docker compose up -d` |
+| Sao lưu | Trong giao diện: **Settings → Backup & Restore**, tải file `.zip` về |
+| Kiểm tra nhanh image | `sh scripts/docker-smoke.sh` (dùng project và volume tạm, tự dọn) |
+
+**Dùng image dựng sẵn thay vì tự build:** mỗi khi đẩy tag dạng `v1.2.3` lên GitHub,
+workflow `.github/workflows/docker.yml` build image cho amd64 và arm64 rồi đưa lên
+`ghcr.io/<owner>/<repo>`. Đặt `FLYPLAY_IMAGE=ghcr.io/<owner>/<repo>:1.2.3` trong `.env`
+và chạy `docker compose up -d --no-build`. Chưa có tag nào được đẩy nên chưa có image công bố.
+
 ### Thử ngay với game mẫu
 
 ```sh

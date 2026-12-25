@@ -8,7 +8,9 @@
 services:
   flyplay:
     build: .
-    image: flyplay:1.1.0
+    # To run a published image instead of building, set FLYPLAY_IMAGE in .env,
+    # e.g. FLYPLAY_IMAGE=ghcr.io/<owner>/<repo>:1.1.0, then: docker compose up -d --no-build
+    image: "${FLYPLAY_IMAGE:-flyplay:1.1.0}"
     container_name: flyplay
     restart: unless-stopped
     ports:
@@ -25,6 +27,8 @@ services:
       FLYPLAY_MAX_UPLOAD_MB: "${FLYPLAY_MAX_UPLOAD_MB:-256}"
       FLYPLAY_MAX_GAME_MB: "${FLYPLAY_MAX_GAME_MB:-512}"
       FLYPLAY_MAX_LIBRARY_MB: "${FLYPLAY_MAX_LIBRARY_MB:-20480}"
+      FLYPLAY_MAX_FILES: "${FLYPLAY_MAX_FILES:-5000}"
+      FLYPLAY_MAX_SAVE_KB: "${FLYPLAY_MAX_SAVE_KB:-1024}"
     volumes:
       - flyplay-data:/data
     read_only: true
